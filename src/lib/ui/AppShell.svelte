@@ -37,8 +37,9 @@
       >
         {item.label}{#if item.href === '/issues' && activeCount > 0}<span
             class="inline-grid min-w-5 place-items-center rounded-full border border-warning px-1 text-xs text-warning"
-            >{activeCount}</span
-          >{/if}
+          >
+            {activeCount}
+          </span>{/if}
       </a>
     {/each}
   </nav>

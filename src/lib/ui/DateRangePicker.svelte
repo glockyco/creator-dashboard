@@ -23,7 +23,8 @@
       aria-pressed={selected === range}
       onclick={() => change(range)}
       class={`min-h-10 min-w-16 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-glockyco ${selected === range ? 'border-glockyco bg-glockyco/20 text-fg-primary' : 'border-border bg-bg-secondary text-fg-muted hover:border-glockyco hover:text-fg-primary'}`}
-      >{range}</button
     >
+      {range}
+    </button>
   {/each}
 </div>
