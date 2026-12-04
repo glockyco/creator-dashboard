@@ -73,8 +73,10 @@
 <section class="space-y-6">
   <a
     class="inline-flex items-center gap-2 text-sm font-medium text-glockyco hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-glockyco"
-    href={resolve('issues')}><span aria-hidden="true">←</span> All issues</a
+    href={resolve('issues')}
   >
+    <span aria-hidden="true">←</span> All issues
+  </a>
 
   <header
     class={`rounded-xl border p-5 sm:p-6 ${

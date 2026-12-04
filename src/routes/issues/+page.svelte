@@ -230,9 +230,9 @@
             <span class="flex min-w-0 items-start gap-3">
               <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true"></span>
               <span class="min-w-0">
-                <span class="block font-medium text-fg-primary transition-colors group-hover:text-glockyco"
-                  >{issue.name}</span
-                >
+                <span class="block font-medium text-fg-primary transition-colors group-hover:text-glockyco">
+                  {issue.name}
+                </span>
                 <span class="mt-1 block font-mono text-xs text-fg-muted">Issue #{issue.id} · {issue.sourceId}</span>
               </span>
             </span>

@@ -154,12 +154,12 @@
       class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-warning/50 bg-warning/10 px-4 py-3 text-sm text-fg-primary hover:border-warning focus-visible:outline-2 focus-visible:outline-glockyco"
     >
       <span class="size-2 rounded-full bg-warning" aria-hidden="true"></span>
-      <strong
-        >{data.issueSummary.activeCount} collection {data.issueSummary.activeCount === 1 ? 'issue' : 'issues'}</strong
-      >
-      <span class="ml-auto font-semibold text-warning"
-        >Review {data.issueSummary.activeCount === 1 ? 'issue' : 'issues'} →</span
-      >
+      <strong>
+        {data.issueSummary.activeCount} collection {data.issueSummary.activeCount === 1 ? 'issue' : 'issues'}
+      </strong>
+      <span class="ml-auto font-semibold text-warning">
+        Review {data.issueSummary.activeCount === 1 ? 'issue' : 'issues'} →
+      </span>
     </a>
   {/if}
 
@@ -175,13 +175,13 @@
         <table class="asset-table w-full table-fixed text-left text-sm">
           <thead class="bg-glockyco/5 text-xs font-bold uppercase tracking-[0.08em] text-fg-muted">
             <tr>
-              <th scope="col" class="px-4 py-3"
-                >{group.title === 'Steam guides'
+              <th scope="col" class="px-4 py-3">
+                {group.title === 'Steam guides'
                   ? 'Guide'
                   : group.title === 'Steam reviews'
                     ? 'Game / sentiment'
-                    : 'Mod'}</th
-              >
+                    : 'Mod'}
+              </th>
               <th scope="col" class="px-3 py-3 text-right">{group.totalLabel}</th>
               <th scope="col" class="px-3 py-3 text-right">24h gain</th>
               <th scope="col" class="px-3 py-3 text-right">{data.range} gain</th>
@@ -198,8 +198,9 @@
                       ? `${resolve('activity')}?type=review&subject=${encodeURIComponent(asset.reviewId)}&sentiment=${asset.sentiment}&range=${data.range}`
                       : `${resolve('/performance/[asset_id]', { asset_id: asset.id })}?range=${data.range}`}
                     class="text-fg-primary underline-offset-4 hover:text-glockyco hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-glockyco"
-                    >{asset.name}</a
                   >
+                    {asset.name}
+                  </a>
                   <!-- eslint-enable svelte/no-navigation-without-resolve -->
                   {#if asset.kind === 'guide'}
                     <span class="mt-1 block text-xs font-normal text-fg-muted">Steam</span>
@@ -211,26 +212,29 @@
                             ? 'text-success'
                             : 'text-danger'
                           : 'text-fg-muted'
-                      }`}>{asset.platform}</span
+                      }`}
                     >
+                      {asset.platform}
+                    </span>
                   {/if}
                   {#if asset.stale && asset.lastCapturedAt !== null}
                     <a
                       href={resolve('issues')}
                       class="mt-1 block text-xs font-normal text-warning underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-glockyco"
-                      >Not collected since {collectedFormat.format(new Date(asset.lastCapturedAt))}</a
                     >
+                      Not collected since {collectedFormat.format(new Date(asset.lastCapturedAt))}
+                    </a>
                   {/if}
                 </th>
-                <td class="px-3 py-3 text-right font-bold text-fg-primary"
-                  >{asset.total === null ? 'Awaiting data' : formatCount(asset.total)}</td
-                >
-                <td class={`px-3 py-3 text-right font-semibold ${gainTone(asset, asset.dayGain)}`}
-                  >{formatChange(asset.dayGain, false)}</td
-                >
-                <td class={`px-3 py-3 text-right font-semibold ${gainTone(asset, asset.periodGain)}`}
-                  >{formatChange(asset.periodGain, false)}</td
-                >
+                <td class="px-3 py-3 text-right font-bold text-fg-primary">
+                  {asset.total === null ? 'Awaiting data' : formatCount(asset.total)}
+                </td>
+                <td class={`px-3 py-3 text-right font-semibold ${gainTone(asset, asset.dayGain)}`}>
+                  {formatChange(asset.dayGain, false)}
+                </td>
+                <td class={`px-3 py-3 text-right font-semibold ${gainTone(asset, asset.periodGain)}`}>
+                  {formatChange(asset.periodGain, false)}
+                </td>
                 <td class="px-4 py-3 text-right">
                   {#if asset.points.length > 1}
                     <svg
@@ -267,15 +271,15 @@
                             {formatValue(metric.total, signal.percent)}
                           </p>
                           <p class="mt-1 text-xs text-fg-muted">
-                            24h <span class={changeTone(metric.dayGain, signal.percent)}
-                              >{formatChange(metric.dayGain, signal.percent)}</span
-                            >
+                            24h <span class={changeTone(metric.dayGain, signal.percent)}>
+                              {formatChange(metric.dayGain, signal.percent)}
+                            </span>
                           </p>
                           <p class="text-xs text-fg-muted">
                             {data.range}
-                            <span class={changeTone(metric.periodGain, signal.percent)}
-                              >{formatChange(metric.periodGain, signal.percent)}</span
-                            >
+                            <span class={changeTone(metric.periodGain, signal.percent)}>
+                              {formatChange(metric.periodGain, signal.percent)}
+                            </span>
                           </p>
                         </div>
                       {/each}
@@ -300,16 +304,17 @@
         <a
           href={`${resolve('activity')}?type=${section.type}&range=${data.range}`}
           class="text-xs font-semibold text-glockyco hover:underline focus-visible:outline-2 focus-visible:outline-glockyco"
-          >View all →</a
         >
+          View all →
+        </a>
         <!-- eslint-enable svelte/no-navigation-without-resolve -->
       </div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {#each section.items as item (item.id)}
           <article class="min-w-0 rounded-xl border border-border bg-bg-secondary p-4">
-            <span class="text-xs font-bold uppercase tracking-[0.08em] text-glockyco"
-              >{item.kind === 'review' ? 'Steam review' : 'Wiki edit'}</span
-            >
+            <span class="text-xs font-bold uppercase tracking-[0.08em] text-glockyco">
+              {item.kind === 'review' ? 'Steam review' : 'Wiki edit'}
+            </span>
             <p class="mt-2 text-sm font-semibold text-fg-primary">{item.title || item.sourceName}</p>
             <p class="mt-1 line-clamp-2 text-xs text-fg-muted">{item.body || 'No summary available.'}</p>
             <div class="mt-3 flex flex-col items-start gap-1 text-xs text-fg-muted">
@@ -319,8 +324,9 @@
                 <a
                   href={item.href}
                   class="font-semibold text-glockyco hover:underline focus-visible:outline-2 focus-visible:outline-glockyco"
-                  >{item.hrefLabel || 'Native context'} ↗</a
                 >
+                  {item.hrefLabel || 'Native context'} ↗
+                </a>
                 <!-- eslint-enable svelte/no-navigation-without-resolve -->
               {/if}
             </div>

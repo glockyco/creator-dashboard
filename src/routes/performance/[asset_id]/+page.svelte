@@ -50,8 +50,9 @@
   <a
     href={`${resolve('/')}?range=${data.range}`}
     class="inline-flex items-center gap-2 text-sm font-semibold text-glockyco hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glockyco"
-    >← Back to overview</a
   >
+    ← Back to overview
+  </a>
   <!-- eslint-enable svelte/no-navigation-without-resolve -->
 
   <header class="rounded-xl border border-border bg-bg-secondary p-5 sm:p-6">
@@ -111,15 +112,15 @@
                 {formatValue(metric.total, signal.percent)}
               </p>
               <p class="mt-2 text-xs text-fg-muted">
-                24h <span class={changeTone(metric.dayGain, signal.percent)}
-                  >{formatChange(metric.dayGain, signal.percent)}</span
-                >
+                24h <span class={changeTone(metric.dayGain, signal.percent)}>
+                  {formatChange(metric.dayGain, signal.percent)}
+                </span>
               </p>
               <p class="text-xs text-fg-muted">
                 {data.range}
-                <span class={changeTone(metric.periodGain, signal.percent)}
-                  >{formatChange(metric.periodGain, signal.percent)}</span
-                >
+                <span class={changeTone(metric.periodGain, signal.percent)}>
+                  {formatChange(metric.periodGain, signal.percent)}
+                </span>
               </p>
             </div>
           {/each}
@@ -196,11 +197,11 @@
       >
         <p>
           Source updated:
-          <strong class="font-semibold text-fg-primary"
-            >{data.asset.lastCapturedAt === null
+          <strong class="font-semibold text-fg-primary">
+            {data.asset.lastCapturedAt === null
               ? 'Not captured yet'
-              : new Date(data.asset.lastCapturedAt).toLocaleString()}</strong
-          >
+              : new Date(data.asset.lastCapturedAt).toLocaleString()}
+          </strong>
         </p>
         <p>Missing boundaries and counter resets make gains unavailable.</p>
       </div>

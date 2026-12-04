@@ -107,12 +107,16 @@
       <div class="flex gap-2 sm:col-span-2 xl:col-span-1">
         <button
           class="min-h-11 flex-1 rounded-lg bg-glockyco px-5 py-2 text-sm font-semibold text-bg-primary outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-glockyco focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary"
-          type="submit">Apply</button
+          type="submit"
         >
+          Apply
+        </button>
         <a
           class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-medium text-fg-muted outline-none transition-colors hover:border-glockyco/50 hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-glockyco focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary"
-          href={resolve('activity')}>Clear</a
+          href={resolve('activity')}
         >
+          Clear
+        </a>
       </div>
     </div>
   </form>
@@ -123,8 +127,10 @@
       <p class="mt-2 text-sm text-fg-muted">Adjust the filters or clear them to see more activity.</p>
       <a
         class="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-semibold text-fg-primary outline-none transition-colors hover:border-glockyco/50 focus-visible:ring-2 focus-visible:ring-glockyco focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary"
-        href={resolve('activity')}>Clear all filters</a
+        href={resolve('activity')}
       >
+        Clear all filters
+      </a>
     </section>
   {:else}
     <section aria-label="Activity feed">
@@ -168,18 +174,18 @@
                   <span>Edited by <span class="font-medium text-fg-primary">{item.author}</span></span>
                 {/if}
                 {#if item.playtimeHours != null}
-                  <span
-                    ><span class="font-medium tabular-nums text-fg-primary"
-                      >{hoursFormatter.format(item.playtimeHours)}</span
-                    > hours played</span
-                  >
+                  <span>
+                    <span class="font-medium tabular-nums text-fg-primary">
+                      {hoursFormatter.format(item.playtimeHours)}
+                    </span> hours played
+                  </span>
                 {/if}
                 {#if item.netSizeDelta != null}
-                  <span
-                    >Net change <span class="font-medium tabular-nums text-fg-primary"
-                      >{sizeDelta(item.netSizeDelta)}</span
-                    ></span
-                  >
+                  <span>
+                    Net change <span class="font-medium tabular-nums text-fg-primary">
+                      {sizeDelta(item.netSizeDelta)}
+                    </span>
+                  </span>
                 {/if}
                 {#if item.href && item.hrefLabel}
                   <!-- eslint-disable svelte/no-navigation-without-resolve -- item.href is validated native context -->
@@ -204,8 +210,10 @@
       {#if data.firstPageHref}
         <a
           class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-bg-secondary px-5 py-2 text-sm font-semibold text-fg-primary outline-none transition-colors hover:border-glockyco/50 hover:text-glockyco focus-visible:ring-2 focus-visible:ring-glockyco focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary sm:w-auto"
-          href={resolve(data.firstPageHref as '/activity')}>Newest</a
+          href={resolve(data.firstPageHref as '/activity')}
         >
+          Newest
+        </a>
       {/if}
       {#if data.nextPageHref}
         <a

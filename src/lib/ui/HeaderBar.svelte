@@ -28,8 +28,9 @@
         >
           {item.label}{#if item.href === '/issues' && activeCount > 0}<span
               class="inline-grid min-w-5 place-items-center rounded-full border border-warning px-1 text-xs text-warning"
-              >{activeCount}</span
-            >{/if}
+            >
+              {activeCount}
+            </span>{/if}
         </a>
       {/each}
     </nav>
@@ -42,8 +43,9 @@
         <a
           href={destination.href}
           class="font-medium text-glockyco underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-glockyco"
-          >{destination.label} <span aria-hidden="true">↗</span></a
         >
+          {destination.label} <span aria-hidden="true">↗</span>
+        </a>
         <!-- eslint-enable svelte/no-navigation-without-resolve -->
       {/each}
     </div>
