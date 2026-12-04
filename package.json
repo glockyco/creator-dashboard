@@ -39,7 +39,7 @@
     "@commitlint/config-conventional": "^21.0.2",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
-    "@sveltejs/adapter-cloudflare": "^8.0.0",
+    "@sveltejs/adapter-cloudflare": "^9.0.1",
     "@sveltejs/kit": "^3.0.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/vite": "^4.3.3",
@@ -57,7 +57,7 @@
     "typescript-eslint": "^8.59.3",
     "vite": "^8.3.0",
     "vitest": "^5.0.1",
-    "wrangler": "^4.137.0"
+    "wrangler": "^4.170.0"
   },
   "packageManager": "pnpm@12.25.1",
   "imports": {

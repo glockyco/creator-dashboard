@@ -3,7 +3,6 @@ compatibility_date = "2026-05-04"
 compatibility_flags = ["nodejs_als"]
 workers_dev = false
 preview_urls = false
-main = ".svelte-kit/cloudflare/worker.js"
 
 routes = [
   { pattern = "dashboard.glockyco.com", custom_domain = true, zone_name = "glockyco.com" }
