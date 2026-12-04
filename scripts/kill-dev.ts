@@ -12,9 +12,10 @@ import { spawnSync } from 'node:child_process';
 const DEV_PORTS = [5173, 5174, 5175, 5176, 5177, 5178, 5179, 5180, 8787, 8788, 8789, 8790, 8791] as const;
 
 /**
- * Process-name substrings that identify dev workers we own. Matched
- * case-insensitively against `ps -o command`. Kept narrow so we never
- * kill the user's editor, shell, browser tabs, or any unrelated node.
+ * Process-name substrings that identify dev workers we own, matched by
+ * `pgrep -f` against the full command line. Kept narrow so we never kill the
+ * user's editor, shell, browser tabs, or any unrelated node. `workerd serve`
+ * rather than `workerd`, because Vitest workers carry `--conditions workerd`.
  */
 const COMMAND_PATTERNS = [
   'vite dev',
@@ -23,7 +24,7 @@ const COMMAND_PATTERNS = [
   'wrangler/bin/wrangler.js dev',
   'preview-local.ts',
   'e2e-server.ts',
-  'workerd',
+  'workerd serve',
   'miniflare'
 ] as const;
 
