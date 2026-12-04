@@ -1,12 +1,15 @@
-import { appendFile, rename, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
-const out = '.svelte-kit/cloudflare/worker.js';
-const svelteWorkerOut = '.svelte-kit/cloudflare/sveltekit-worker.js';
+// adapter-cloudflare builds a fetch-only Worker in this directory and points
+// Wrangler at its wrangler.json through .wrangler/deploy/config.json.
+const workerDir = '.svelte-kit/cloudflare/worker';
+const entry = `${workerDir}/entry.js`;
+const config = `${workerDir}/wrangler.json`;
 
-await rename(out, svelteWorkerOut);
-
-const content = `import svelteWorker from './sveltekit-worker.js';
-import { scheduled, queue } from '../../src/worker.ts';
+await writeFile(
+  entry,
+  `import svelteWorker from './index.js';
+import { scheduled, queue } from '../../../src/worker.ts';
 
 export default {
   fetch(request, env, ctx) {
@@ -15,11 +18,13 @@ export default {
   scheduled,
   queue
 };
-`;
+`
+);
 
-await writeFile(out, content);
-// The adapter's .assetsignore names `_worker.js`, the Pages entry point. This
-// Worker's entry points are `worker.js` (wrangler.toml `main`) and the
-// renamed SvelteKit entry, so ignore both, or Workers serves them as files.
-await appendFile('.svelte-kit/cloudflare/.assetsignore', '\nworker.js\nsveltekit-worker.js\n');
-console.log(`wrote ${out}`);
+// The adapter ships its Worker unbundled. Bundling lets Wrangler compile the
+// TypeScript cron and queue handlers into the same Worker.
+const wranglerConfig = JSON.parse(await readFile(config, 'utf8'));
+wranglerConfig.main = 'entry.js';
+delete wranglerConfig.no_bundle;
+await writeFile(config, `${JSON.stringify(wranglerConfig, null, 2)}\n`);
+console.log(`wrote ${entry}`);
