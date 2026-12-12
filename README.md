@@ -35,7 +35,7 @@ The SvelteKit app runs on Cloudflare Workers behind Cloudflare Access. Scheduled
 
 The app is configured for one deployment. Before deploying a separate instance, configure its Cloudflare resources in [wrangler.toml](wrangler.toml), Access application and secrets. Adapt the collection targets in [the source registry](src/lib/sources/registry-data.ts) to your projects.
 
-`pnpm run deploy` checks the working tree and secret names, runs checks and a build, applies remote D1 migrations, then deploys the Worker. This changes the remote database and live site. Follow the backup and deployment instructions in [AGENTS.md](AGENTS.md) before running it.
+Follow the [deployment instructions](AGENTS.md#deploy) before updating the live dashboard.
 
 ## Development
 
