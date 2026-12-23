@@ -52,6 +52,15 @@ export const sourceRecords: SourceRecord[] = [
     config: { publishedfileid: '3800843227' }
   },
   {
+    id: 'steam-guide-idle-raiders',
+    identity: 'WoW_Much',
+    name: 'Steam Guide: Idle Raiders Compendium',
+    category: 'platform',
+    cadenceHours: 1,
+    connector: 'steamGuide',
+    config: { publishedfileid: '3861174128' }
+  },
+  {
     id: 'steam-reviews-erenshor',
     identity: 'WoW_Much',
     name: 'Steam Reviews: Erenshor',

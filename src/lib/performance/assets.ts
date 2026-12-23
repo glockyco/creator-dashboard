@@ -92,6 +92,17 @@ export const performanceAssetDefinitions = [
     href: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3800843227'
   },
   {
+    id: 'steam-guide-idle-raiders',
+    name: 'Idle Raiders Compendium - New Adventures Wiki',
+    platform: 'Steam',
+    kind: 'guide',
+    sourceId: 'steam-guide-idle-raiders',
+    metric: 'views',
+    dimension: null,
+    cadenceHours: 1,
+    href: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3861174128'
+  },
+  {
     id: 'thunderstore-adventure-guide',
     name: 'Adventure Guide',
     platform: 'Thunderstore',

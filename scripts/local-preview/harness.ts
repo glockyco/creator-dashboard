@@ -45,6 +45,7 @@ const performanceSeries = [
   { sourceId: 'steam-guide-ak', metric: 'views', dimensions: null, start: 1_600, step: 60 },
   { sourceId: 'steam-guide-fractured-realms', metric: 'views', dimensions: null, start: 900, step: 45 },
   { sourceId: 'steam-guide-afallon', metric: 'views', dimensions: null, start: 700, step: 50 },
+  { sourceId: 'steam-guide-idle-raiders', metric: 'views', dimensions: null, start: 100, step: 12 },
   {
     sourceId: 'thunderstore-wowmuch',
     metric: 'package_downloads',
@@ -114,6 +115,7 @@ const growthProfiles = [
   [2, 1, 3, 2, 1, 1, 3],
   [1, 3, 1, 3, 2, 1, 2],
   [2, 2, 1, 1, 2, 3, 1],
+  [1, 1, 2, 2, 1, 1, 3],
   [1, 2, 3, 2, 2, 2, 1],
   [3, 1, 2, 1, 3, 1, 2],
   [1, 1, 3, 2, 1, 3, 2],
@@ -163,6 +165,7 @@ const retainedSourceIds = [
   'steam-guide-ak',
   'steam-guide-fractured-realms',
   'steam-guide-afallon',
+  'steam-guide-idle-raiders',
   'steam-reviews-erenshor',
   'steam-reviews-ak',
   'steam-reviews-afallon',

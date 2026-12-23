@@ -10,6 +10,7 @@ describe('source registry', () => {
       'steam-guide-ak',
       'steam-guide-fractured-realms',
       'steam-guide-afallon',
+      'steam-guide-idle-raiders',
       'steam-reviews-erenshor',
       'steam-reviews-ak',
       'steam-reviews-afallon',
@@ -20,6 +21,9 @@ describe('source registry', () => {
     expect(sources.every((source) => source.cadenceHours === 1)).toBe(true);
     expect(sources.find((source) => source.id === 'steam-guide-afallon')?.config).toEqual({
       publishedfileid: '3800843227'
+    });
+    expect(sources.find((source) => source.id === 'steam-guide-idle-raiders')?.config).toEqual({
+      publishedfileid: '3861174128'
     });
     expect(sources.find((source) => source.id === 'steam-reviews-afallon')?.config).toEqual({ appid: '2597810' });
     expect(sources.find((source) => source.id === 'erenshor-vault-wowmuch')?.config).toMatchObject({

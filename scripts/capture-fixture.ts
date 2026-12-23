@@ -145,6 +145,7 @@ const defaultSources: CaptureSource[] = [
   source('steam-guide-ak', 'steam-guide', { publishedfileid: '3616580411' }, captureSteamGuide),
   source('steam-guide-fractured-realms', 'steam-guide', { publishedfileid: '3770721423' }, captureSteamGuide),
   source('steam-guide-afallon', 'steam-guide', { publishedfileid: '3800843227' }, captureSteamGuide),
+  source('steam-guide-idle-raiders', 'steam-guide', { publishedfileid: '3861174128' }, captureSteamGuide),
   source('steam-reviews-erenshor', 'steam-reviews', { appid: '2382520' }, captureSteamReviews),
   source('steam-reviews-ak', 'steam-reviews', { appid: '2241380' }, captureSteamReviews),
   source('steam-reviews-afallon', 'steam-reviews', { appid: '2597810' }, captureSteamReviews),

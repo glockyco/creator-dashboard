@@ -72,7 +72,10 @@ describe('loadPerformance', () => {
 
     const result = await loadPerformance(db, '7d', NOW);
 
-    expect(result.guides).toHaveLength(4);
+    expect(result.guides).toHaveLength(5);
+    expect(result.guides.find((asset) => asset.id === 'steam-guide-idle-raiders')).toMatchObject({
+      href: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3861174128'
+    });
     expect(result.mods).toHaveLength(8);
     expect(result.guides.find((asset) => asset.id === 'steam-guide-afallon')).toMatchObject({
       name: 'Afallon Compendium - Interactive Map',
