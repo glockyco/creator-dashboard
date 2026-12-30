@@ -11,9 +11,11 @@ describe('source registry', () => {
       'steam-guide-fractured-realms',
       'steam-guide-afallon',
       'steam-guide-idle-raiders',
+      'steam-guide-ardenfall',
       'steam-reviews-erenshor',
       'steam-reviews-ak',
       'steam-reviews-afallon',
+      'steam-reviews-ardenfall',
       'thunderstore-wowmuch',
       'erenshor-vault-wowmuch',
       'erenshor-wiki-recent'
@@ -25,7 +27,11 @@ describe('source registry', () => {
     expect(sources.find((source) => source.id === 'steam-guide-idle-raiders')?.config).toEqual({
       publishedfileid: '3861174128'
     });
+    expect(sources.find((source) => source.id === 'steam-guide-ardenfall')?.config).toEqual({
+      publishedfileid: '3865831848'
+    });
     expect(sources.find((source) => source.id === 'steam-reviews-afallon')?.config).toEqual({ appid: '2597810' });
+    expect(sources.find((source) => source.id === 'steam-reviews-ardenfall')?.config).toEqual({ appid: '1154960' });
     expect(sources.find((source) => source.id === 'erenshor-vault-wowmuch')?.config).toMatchObject({
       mods: expect.arrayContaining(['interactive-map-companion'])
     });

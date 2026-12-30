@@ -146,9 +146,11 @@ const defaultSources: CaptureSource[] = [
   source('steam-guide-fractured-realms', 'steam-guide', { publishedfileid: '3770721423' }, captureSteamGuide),
   source('steam-guide-afallon', 'steam-guide', { publishedfileid: '3800843227' }, captureSteamGuide),
   source('steam-guide-idle-raiders', 'steam-guide', { publishedfileid: '3861174128' }, captureSteamGuide),
+  source('steam-guide-ardenfall', 'steam-guide', { publishedfileid: '3865831848' }, captureSteamGuide),
   source('steam-reviews-erenshor', 'steam-reviews', { appid: '2382520' }, captureSteamReviews),
   source('steam-reviews-ak', 'steam-reviews', { appid: '2241380' }, captureSteamReviews),
   source('steam-reviews-afallon', 'steam-reviews', { appid: '2597810' }, captureSteamReviews),
+  source('steam-reviews-ardenfall', 'steam-reviews', { appid: '1154960' }, captureSteamReviews),
   source('thunderstore-wowmuch', 'thunderstore-team', { namespace: 'WoW_Much', community: 'erenshor' }, async () => {
     await fetch('https://thunderstore.io/c/erenshor/api/v1/package/');
   }),

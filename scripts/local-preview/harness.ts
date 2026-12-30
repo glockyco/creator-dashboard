@@ -46,6 +46,7 @@ const performanceSeries = [
   { sourceId: 'steam-guide-fractured-realms', metric: 'views', dimensions: null, start: 900, step: 45 },
   { sourceId: 'steam-guide-afallon', metric: 'views', dimensions: null, start: 700, step: 50 },
   { sourceId: 'steam-guide-idle-raiders', metric: 'views', dimensions: null, start: 100, step: 12 },
+  { sourceId: 'steam-guide-ardenfall', metric: 'views', dimensions: null, start: 5, step: 8 },
   {
     sourceId: 'thunderstore-wowmuch',
     metric: 'package_downloads',
@@ -107,7 +108,10 @@ const performanceSeries = [
   { sourceId: 'steam-reviews-ak', metric: 'review_positive', dimensions: null, start: 840, step: 11 },
   { sourceId: 'steam-reviews-ak', metric: 'review_negative', dimensions: null, start: 125, step: 3 },
   { sourceId: 'steam-reviews-afallon', metric: 'review_positive', dimensions: null, start: 560, step: 9 },
-  { sourceId: 'steam-reviews-afallon', metric: 'review_negative', dimensions: null, start: 85, step: 2 }
+  { sourceId: 'steam-reviews-afallon', metric: 'review_negative', dimensions: null, start: 85, step: 2 },
+  // A game without reviews yet, as before a release.
+  { sourceId: 'steam-reviews-ardenfall', metric: 'review_positive', dimensions: null, start: 0, step: 0 },
+  { sourceId: 'steam-reviews-ardenfall', metric: 'review_negative', dimensions: null, start: 0, step: 0 }
 ];
 // Each series has distinct sample growth; these local-only captures are not production data.
 const growthProfiles = [
@@ -116,6 +120,7 @@ const growthProfiles = [
   [1, 3, 1, 3, 2, 1, 2],
   [2, 2, 1, 1, 2, 3, 1],
   [1, 1, 2, 2, 1, 1, 3],
+  [1, 2, 1, 1, 2, 3, 2],
   [1, 2, 3, 2, 2, 2, 1],
   [3, 1, 2, 1, 3, 1, 2],
   [1, 1, 3, 2, 1, 3, 2],
@@ -129,7 +134,9 @@ const growthProfiles = [
   [2, 2, 1, 3, 1, 2, 1],
   [1, 3, 2, 1, 2, 1, 3],
   [3, 1, 2, 2, 1, 3, 1],
-  [2, 1, 3, 1, 2, 2, 1]
+  [2, 1, 3, 1, 2, 2, 1],
+  [1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1]
 ];
 const performanceSeedSql = performanceSeries
   .flatMap((series, seriesIndex) => {
@@ -166,9 +173,11 @@ const retainedSourceIds = [
   'steam-guide-fractured-realms',
   'steam-guide-afallon',
   'steam-guide-idle-raiders',
+  'steam-guide-ardenfall',
   'steam-reviews-erenshor',
   'steam-reviews-ak',
   'steam-reviews-afallon',
+  'steam-reviews-ardenfall',
   'thunderstore-wowmuch',
   'erenshor-vault-wowmuch',
   'erenshor-wiki-recent'

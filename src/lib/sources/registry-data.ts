@@ -61,6 +61,15 @@ export const sourceRecords: SourceRecord[] = [
     config: { publishedfileid: '3861174128' }
   },
   {
+    id: 'steam-guide-ardenfall',
+    identity: 'WoW_Much',
+    name: 'Steam Guide: Ardenfall Compendium',
+    category: 'platform',
+    cadenceHours: 1,
+    connector: 'steamGuide',
+    config: { publishedfileid: '3865831848' }
+  },
+  {
     id: 'steam-reviews-erenshor',
     identity: 'WoW_Much',
     name: 'Steam Reviews: Erenshor',
@@ -86,6 +95,15 @@ export const sourceRecords: SourceRecord[] = [
     cadenceHours: 1,
     connector: 'steamReviews',
     config: { appid: '2597810' }
+  },
+  {
+    id: 'steam-reviews-ardenfall',
+    identity: 'WoW_Much',
+    name: 'Steam Reviews: Ardenfall',
+    category: 'event_feed',
+    cadenceHours: 1,
+    connector: 'steamReviews',
+    config: { appid: '1154960' }
   },
   {
     id: 'thunderstore-wowmuch',

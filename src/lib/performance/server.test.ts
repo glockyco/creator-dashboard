@@ -72,9 +72,12 @@ describe('loadPerformance', () => {
 
     const result = await loadPerformance(db, '7d', NOW);
 
-    expect(result.guides).toHaveLength(5);
+    expect(result.guides).toHaveLength(6);
     expect(result.guides.find((asset) => asset.id === 'steam-guide-idle-raiders')).toMatchObject({
       href: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3861174128'
+    });
+    expect(result.guides.find((asset) => asset.id === 'steam-guide-ardenfall')).toMatchObject({
+      href: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3865831848'
     });
     expect(result.mods).toHaveLength(8);
     expect(result.guides.find((asset) => asset.id === 'steam-guide-afallon')).toMatchObject({
@@ -107,7 +110,8 @@ describe('loadPerformance', () => {
     expect(result.reviews.map(({ id, name }) => ({ id, name }))).toEqual([
       { id: 'steam-reviews-erenshor', name: 'Erenshor' },
       { id: 'steam-reviews-ak', name: 'Ancient Kingdoms' },
-      { id: 'steam-reviews-afallon', name: 'Afallon' }
+      { id: 'steam-reviews-afallon', name: 'Afallon' },
+      { id: 'steam-reviews-ardenfall', name: 'Ardenfall' }
     ]);
     expect(result.reviews[0]).toMatchObject({
       positive: {
@@ -175,7 +179,7 @@ describe('loadPerformance', () => {
       lastCapturedAt: null,
       guideMetrics: null
     });
-    expect(result.reviews).toHaveLength(3);
+    expect(result.reviews).toHaveLength(4);
     expect(result.reviews[0]).toMatchObject({
       positive: {
         total: null,

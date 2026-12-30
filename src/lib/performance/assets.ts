@@ -43,6 +43,12 @@ export const performanceReviewDefinitions = [
     name: 'Afallon',
     sourceId: 'steam-reviews-afallon',
     cadenceHours: 1
+  },
+  {
+    id: 'steam-reviews-ardenfall',
+    name: 'Ardenfall',
+    sourceId: 'steam-reviews-ardenfall',
+    cadenceHours: 1
   }
 ] as const satisfies readonly PerformanceReviewDefinition[];
 
@@ -101,6 +107,17 @@ export const performanceAssetDefinitions = [
     dimension: null,
     cadenceHours: 1,
     href: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3861174128'
+  },
+  {
+    id: 'steam-guide-ardenfall',
+    name: 'Ardenfall Compendium - Wiki & Interactive Map',
+    platform: 'Steam',
+    kind: 'guide',
+    sourceId: 'steam-guide-ardenfall',
+    metric: 'views',
+    dimension: null,
+    cadenceHours: 1,
+    href: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3865831848'
   },
   {
     id: 'thunderstore-adventure-guide',
