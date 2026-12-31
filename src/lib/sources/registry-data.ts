@@ -14,6 +14,7 @@ export type SourceRecord = {
   config: Record<string, unknown>;
 };
 
+// One collector asks for all of them, so an outage of Steam opens one issue instead of one for each game.
 // To follow another app of the same game, such as the full game after its demo, change only its line here.
 export const followedGames = [
   { game: 'Erenshor', appid: '2382520' },
@@ -26,6 +27,7 @@ export const followedGames = [
   { game: 'Ardenfall Demo', appid: '1837770' }
 ];
 
+// The web version can change days after Steam, so it has its own collector and its own messages.
 export const idleRaidersWeb = {
   appid: 'idle-raiders-web',
   game: 'Idle Raiders (web)',

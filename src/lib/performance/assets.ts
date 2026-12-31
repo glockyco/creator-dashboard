@@ -67,6 +67,7 @@ const erenshorVault = (slug: string): FinalCountDefinition => ({
   dimension: { key: 'slug', value: slug }
 });
 
+// Platforms may count downloads differently, so a mod's numbers from different platforms are never added up.
 export const performanceAssetDefinitions = [
   {
     id: 'steam-guide-erenshor',

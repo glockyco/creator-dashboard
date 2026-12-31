@@ -11,6 +11,7 @@ export const load: PageServerLoad = async ({ url, cookies, parent }) => {
   const now = Date.now();
   const range = selectRange(url, cookies);
   const since = now - rangeDurationMs(range);
+  // New game versions are announced in Discord and listed on Activity, so Overview leaves them out.
   const [performance, reviews, wikiEdits, layout] = await Promise.all([
     loadPerformance(env.DB, range, now),
     getActivity(env.DB, { kind: 'review', since, limit: 6 }),

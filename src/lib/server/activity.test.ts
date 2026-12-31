@@ -105,6 +105,19 @@ describe('getActivity', () => {
     });
   });
 
+  it('links a new wiki page itself, because it has no earlier revision to compare', async () => {
+    const newPage = {
+      ...wikiEdit('wiki-new'),
+      metadata: JSON.stringify({ old_revid: 0, revid: 1002, size_delta: 125 })
+    };
+    const { db } = activityDb([newPage]);
+
+    expect((await getActivity(db)).items[0]).toMatchObject({
+      href: 'https://erenshor.wiki.gg/wiki/Erenshor_Maps',
+      hrefLabel: 'View page on the wiki'
+    });
+  });
+
   it('applies type, subject, sentiment, and range filters before the page limit', async () => {
     const { db, calls } = activityDb([]);
 

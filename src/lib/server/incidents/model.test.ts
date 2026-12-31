@@ -158,4 +158,28 @@ describe('collection incident persistence', () => {
     await releaseManualRetry(d1, later.id, 700);
     await expect(claimManualRetry(d1, later.id, 'steam-guide-afallon', 701)).resolves.toBe(true);
   });
+
+  it('shows only the recent attempts of a long incident but counts them all', async () => {
+    const { d1 } = d1Fixture();
+    let incidentId = 0;
+    for (let ts = 1; ts <= 25; ts += 1) {
+      const incident = await recordCollectionFailure(d1, {
+        sourceId: 'steam-guide-afallon',
+        ts,
+        tier: 'transient',
+        statusCode: 503,
+        error: `failure ${ts}`,
+        nextRetryAt: null,
+        scheduled: true,
+        endsManualRetry: false
+      });
+      incidentId = incident.id;
+    }
+
+    const issue = await getIssue(d1, incidentId, 26);
+
+    expect(issue?.incident.attemptCount).toBe(25);
+    expect(issue?.attempts).toHaveLength(20);
+    expect(issue?.attempts[0].error).toBe('failure 25');
+  });
 });

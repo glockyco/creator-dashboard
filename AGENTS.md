@@ -18,7 +18,7 @@ Single-tenant SvelteKit app on Cloudflare Workers, fronted by Cloudflare Access.
 ## Tests
 
 - Run the affected Vitest tests with `pnpm test <file>`. `pnpm check` checks Svelte and TypeScript. `pnpm lint` checks formatting and ESLint.
-- `nix flake check` builds the dev shell and validates the OpenSpec artifacts. CI also runs the OpenSpec check on its own.
+- `nix flake check` builds the dev shell.
 - Unit tests mock D1 with a `{ prepare, bind, all, first }` stub. Tests whose SQL matters run it against the real migrations with `src/lib/server/db/test-d1.ts`, an in-memory SQLite stand-in. Do not spin up real `wrangler d1` from unit tests.
 - `pnpm test:e2e` authenticates via `e2e/support/access-auth.ts` against the local preview's JWKS. Start the preview harness first.
 
@@ -48,5 +48,6 @@ Single-tenant SvelteKit app on Cloudflare Workers, fronted by Cloudflare Access.
 ## Conventions
 
 - Svelte 5 runes (`$state`, `$derived`, `$props`, `$effect`). Do not reintroduce `export let` or `<script>`-level `let` reactivity.
+- External links open in the same tab. Do not add `target` or open windows from code.
 - `.gitattributes` enforces LF line endings. Use `git ls-files --eol` when diagnosing content hash differences.
 - Commits follow `skill://commit-policy`.

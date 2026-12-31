@@ -45,4 +45,4 @@ pnpm lint
 pnpm test
 ```
 
-[AGENTS.md](AGENTS.md) covers the development loop, Worker preview, end-to-end checks and deployment. [Connector rules](src/lib/connectors/README.md) explain how to add a collector. [OpenSpec specifications](openspec/specs) define the dashboard's behavior.
+[AGENTS.md](AGENTS.md) covers the development loop, Worker preview, end-to-end checks and deployment. [Connector rules](src/lib/connectors/README.md) explain how to add a collector.

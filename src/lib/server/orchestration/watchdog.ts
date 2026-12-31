@@ -13,7 +13,10 @@ import { log } from '#lib/server/log.js';
 
 /** An incident open this long alerts even if no single failure was permanent or exhausted its retries. */
 export const ESCALATE_AFTER_MS = 3 * 3_600_000;
-/** A notification still 'sending' after this long was interrupted and may be sent again. */
+/**
+ * A notification still 'sending' after this long was interrupted and is sent again. Discord may already have
+ * accepted it, but a repeated message is better than a lost one.
+ */
 export const STUCK_SENDING_MS = 10 * 60_000;
 /** Failed recovery notifications are retried for this long after resolution. */
 const RECOVERY_RETRY_WINDOW_MS = 7 * 24 * 3_600_000;

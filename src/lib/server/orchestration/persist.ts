@@ -1,7 +1,10 @@
 import { gameVersionStatements } from '#lib/server/game-versions.js';
 import type { FetcherOutput } from '#lib/types/domain.js';
 
-/** Stores what a collection returned, without recording how the run ended. */
+/**
+ * Stores what a collection returned, without recording how the run ended. Metrics, events, versions and
+ * incidents are kept for good, so nothing deletes old rows.
+ */
 export function outputStatements(
   db: D1Database,
   sourceId: string,
