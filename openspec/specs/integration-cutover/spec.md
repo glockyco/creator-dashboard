@@ -8,7 +8,7 @@ Keep only the collectors and workflows that serve guide views, mod downloads, re
 
 ### Requirement: Retained collection scope
 
-The application SHALL continue to schedule and ingest Steam guides, Steam reviews, Steam game versions, Thunderstore packages, Erenshor Vault mods, and Erenshor Wiki changes. It SHALL retain failure detection and alerting for those collectors.
+The application SHALL continue to schedule and ingest Steam guides, Steam reviews, Steam game versions, Thunderstore packages, and Erenshor Wiki changes. It SHALL retain failure detection and alerting for those collectors.
 
 #### Scenario: Scheduled collection
 
@@ -17,7 +17,7 @@ The application SHALL continue to schedule and ingest Steam guides, Steam review
 
 ### Requirement: Retired integrations
 
-The application SHALL NOT schedule, refresh, backfill, or require secrets for GitHub, Google Search Console, Cloudflare Analytics, or GA4 collectors. It SHALL NOT send a daily Discord digest or synchronize posts.
+The application SHALL NOT schedule, refresh, backfill, or require secrets for the Erenshor Vault, GitHub, Google Search Console, Cloudflare Analytics, or GA4 collectors. It SHALL NOT send a daily Discord digest or synchronize posts.
 
 #### Scenario: Retired source job
 

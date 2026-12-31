@@ -22,7 +22,6 @@ const fetcherByConnector = {
   steamVersions: fetchers.steamVersions,
   webVersion: fetchers.webVersion,
   thunderstoreTeam: fetchers.thunderstoreTeam,
-  erenshorVaultMods: fetchers.erenshorVaultMods,
   mediaWikiRecentChanges: fetchers.mediaWikiRecentChanges
 } satisfies Record<SourceRecord['connector'], Fetcher>;
 

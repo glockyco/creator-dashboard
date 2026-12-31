@@ -2,13 +2,7 @@ import type { Identity } from '../identities';
 import type { SourceCategory } from '../types/domain';
 
 export type SourceConnector =
-  | 'steamGuide'
-  | 'steamReviews'
-  | 'steamVersions'
-  | 'webVersion'
-  | 'thunderstoreTeam'
-  | 'erenshorVaultMods'
-  | 'mediaWikiRecentChanges';
+  'steamGuide' | 'steamReviews' | 'steamVersions' | 'webVersion' | 'thunderstoreTeam' | 'mediaWikiRecentChanges';
 
 export type SourceRecord = {
   id: string;
@@ -157,15 +151,6 @@ export const sourceRecords: SourceRecord[] = [
     cadenceHours: 1,
     connector: 'thunderstoreTeam',
     config: { namespace: 'WoW_Much', community: 'erenshor' }
-  },
-  {
-    id: 'erenshor-vault-wowmuch',
-    identity: 'WoW_Much',
-    name: 'Erenshor Vault: WoW_Much Mods',
-    category: 'platform',
-    cadenceHours: 1,
-    connector: 'erenshorVaultMods',
-    config: { mods: ['adventure-guide', 'sprint', 'justice-for-f7', 'interactive-map-companion'] }
   },
   {
     id: 'erenshor-wiki-recent',

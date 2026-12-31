@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadPerformance, loadPerformanceAsset } from '#lib/server/performance.js';
+import { d1Fixture } from '#lib/server/db/test-d1.js';
+import { loadFinalCount, loadPerformance, loadPerformanceAsset } from '#lib/server/performance.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = 21 * DAY_MS;
@@ -25,10 +26,6 @@ const rows = [
   { selector_id: 'asset:thunderstore-adventure-guide', ts: 14 * DAY_MS, value: 1_100 },
   { selector_id: 'asset:thunderstore-adventure-guide', ts: 20 * DAY_MS, value: 1_190 },
   { selector_id: 'asset:thunderstore-adventure-guide', ts: NOW, value: 1_200 },
-  { selector_id: 'asset:vault-adventure-guide', ts: 7 * DAY_MS, value: 100 },
-  { selector_id: 'asset:vault-adventure-guide', ts: 14 * DAY_MS, value: 110 },
-  { selector_id: 'asset:vault-adventure-guide', ts: 20 * DAY_MS, value: 128 },
-  { selector_id: 'asset:vault-adventure-guide', ts: NOW, value: 130 },
   { selector_id: 'review:steam-reviews-erenshor:positive', ts: 7 * DAY_MS, value: 100 },
   { selector_id: 'review:steam-reviews-erenshor:positive', ts: 14 * DAY_MS, value: 120 },
   { selector_id: 'review:steam-reviews-erenshor:positive', ts: 20 * DAY_MS, value: 145 },
@@ -79,7 +76,7 @@ describe('loadPerformance', () => {
     expect(result.guides.find((asset) => asset.id === 'steam-guide-ardenfall')).toMatchObject({
       href: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3865831848'
     });
-    expect(result.mods).toHaveLength(8);
+    expect(result.mods).toHaveLength(4);
     expect(result.guides.find((asset) => asset.id === 'steam-guide-afallon')).toMatchObject({
       name: 'Afallon Compendium - Interactive Map',
       platform: 'Steam',
@@ -101,11 +98,6 @@ describe('loadPerformance', () => {
       total: 1_200,
       periodGain: 100,
       guideMetrics: null
-    });
-    expect(result.mods.find((asset) => asset.id === 'vault-adventure-guide')).toMatchObject({
-      platform: 'Erenshor Vault',
-      total: 130,
-      periodGain: 20
     });
     expect(result.reviews.map(({ id, name }) => ({ id, name }))).toEqual([
       { id: 'steam-reviews-erenshor', name: 'Erenshor' },
@@ -156,7 +148,7 @@ describe('loadPerformance', () => {
 
     const result = await loadPerformance(db, '30d', NOW);
     const guide = result.guides.find((asset) => asset.id === 'steam-guide-erenshor');
-    const mod = result.mods.find((asset) => asset.id === 'vault-sprint');
+    const mod = result.mods.find((asset) => asset.id === 'thunderstore-sprint');
 
     expect(guide).toMatchObject({
       total: null,
@@ -205,5 +197,24 @@ describe('loadPerformanceAsset', () => {
 
     await expect(loadPerformanceAsset(db, 'unknown', '7d', NOW)).resolves.toBeNull();
     expect(prepare).not.toHaveBeenCalled();
+  });
+});
+
+describe('loadFinalCount', () => {
+  it('returns the last number collected from the retired platform', async () => {
+    const { sqlite, d1 } = d1Fixture();
+    sqlite.exec(`
+      INSERT INTO metric_points VALUES ('erenshor-vault-wowmuch', 'mod_downloads', 1, 40, '{"mod":"Sprint","slug":"sprint"}');
+      INSERT INTO metric_points VALUES ('erenshor-vault-wowmuch', 'mod_downloads', 2, 42, '{"mod":"Sprint","slug":"sprint"}');
+      INSERT INTO metric_points VALUES ('erenshor-vault-wowmuch', 'mod_downloads', 3, 90, '{"mod":"Other","slug":"other"}');
+    `);
+
+    await expect(loadFinalCount(d1, 'thunderstore-sprint')).resolves.toEqual({
+      platform: 'Erenshor Vault',
+      total: 42,
+      lastCapturedAt: 2
+    });
+    await expect(loadFinalCount(d1, 'thunderstore-adventure-guide')).resolves.toBeNull();
+    await expect(loadFinalCount(d1, 'steam-guide-ak')).resolves.toBeNull();
   });
 });

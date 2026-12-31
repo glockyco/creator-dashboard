@@ -5,6 +5,7 @@
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
+  const finalDateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' });
   const chart = $derived.by(() => {
     const rows = data.asset.points;
     if (rows.length < 2) return '';
@@ -91,6 +92,22 @@
       {/each}
     </div>
   </section>
+
+  {#if data.finalCount}
+    <section class="rounded-xl border border-border bg-bg-secondary p-5" aria-labelledby="final-count-heading">
+      <h2 id="final-count-heading" class="text-lg font-semibold tracking-tight text-fg-primary">
+        {data.finalCount.platform}
+      </h2>
+      <p class="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-fg-muted">Final total</p>
+      <p class="mt-2 text-2xl font-semibold tabular-nums text-fg-primary">
+        {formatValue(data.finalCount.total, false)}
+      </p>
+      <p class="mt-1 text-xs text-fg-muted">
+        Last collected on {finalDateFormat.format(new Date(data.finalCount.lastCapturedAt))}. Not part of the total
+        above.
+      </p>
+    </section>
+  {/if}
 
   {#if data.asset.kind === 'guide'}
     <section

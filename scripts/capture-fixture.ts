@@ -5,7 +5,6 @@ export const connectorKinds = [
   'steam-guide',
   'steam-reviews',
   'thunderstore-team',
-  'erenshor-vault-mods',
   'mediawiki-recent-changes'
 ] as const;
 
@@ -113,7 +112,6 @@ function sourceConnector(source: CaptureSource): ConnectorKind | undefined {
   if (source.id.startsWith('steam-guide-')) return 'steam-guide';
   if (source.id.startsWith('steam-reviews-')) return 'steam-reviews';
   if (source.id.startsWith('thunderstore-')) return 'thunderstore-team';
-  if (source.id.startsWith('erenshor-vault-')) return 'erenshor-vault-mods';
   if (source.id.includes('wiki-recent')) return 'mediawiki-recent-changes';
 }
 
@@ -154,14 +152,6 @@ const defaultSources: CaptureSource[] = [
   source('thunderstore-wowmuch', 'thunderstore-team', { namespace: 'WoW_Much', community: 'erenshor' }, async () => {
     await fetch('https://thunderstore.io/c/erenshor/api/v1/package/');
   }),
-  source(
-    'erenshor-vault-wowmuch',
-    'erenshor-vault-mods',
-    { mods: ['adventure-guide', 'sprint', 'justice-for-f7', 'interactive-map-companion'] },
-    async () => {
-      await fetch('https://erenshorvault.app/api/mods');
-    }
-  ),
   source('erenshor-wiki-recent', 'mediawiki-recent-changes', { wiki: 'erenshor.wiki.gg' }, async ({ source }) => {
     await fetch(
       `https://${String(source.config?.wiki)}/api.php?action=query&list=recentchanges&rcprop=ids|title|timestamp|user|comment|sizes|flags&format=json`

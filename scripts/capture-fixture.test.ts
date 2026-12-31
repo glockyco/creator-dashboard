@@ -6,13 +6,7 @@ const output = { metric_points: [], events: [] };
 
 describe('capture-fixture utility', () => {
   it('parses the supported connector enum and optional source id', () => {
-    expect(connectorKinds).toEqual([
-      'steam-guide',
-      'steam-reviews',
-      'thunderstore-team',
-      'erenshor-vault-mods',
-      'mediawiki-recent-changes'
-    ]);
+    expect(connectorKinds).toEqual(['steam-guide', 'steam-reviews', 'thunderstore-team', 'mediawiki-recent-changes']);
     expect(parseCaptureArgs(['steam-guide', '--source-id', 'steam-guide-erenshor'])).toEqual({
       connector: 'steam-guide',
       sourceId: 'steam-guide-erenshor'

@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { env } from 'cloudflare:workers';
 import { error } from '@sveltejs/kit';
-import { loadPerformanceAsset } from '#lib/server/performance.js';
+import { loadFinalCount, loadPerformanceAsset } from '#lib/server/performance.js';
 import { selectRange } from '#lib/server/range.js';
 
 export const load: PageServerLoad = async ({ params, url, cookies }) => {
@@ -9,5 +9,5 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
   const range = selectRange(url, cookies);
   const asset = await loadPerformanceAsset(env.DB, params.asset_id, range, Date.now());
   if (!asset) throw error(404, 'Performance asset not found');
-  return { asset, range };
+  return { asset, finalCount: await loadFinalCount(env.DB, params.asset_id), range };
 };

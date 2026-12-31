@@ -19,7 +19,6 @@ describe('source registry', () => {
       'steam-versions',
       'web-version-idle-raiders',
       'thunderstore-wowmuch',
-      'erenshor-vault-wowmuch',
       'erenshor-wiki-recent'
     ]);
     expect(sources.every((source) => source.cadenceHours === 1)).toBe(true);
@@ -34,9 +33,6 @@ describe('source registry', () => {
     });
     expect(sources.find((source) => source.id === 'steam-reviews-afallon')?.config).toEqual({ appid: '2597810' });
     expect(sources.find((source) => source.id === 'steam-reviews-ardenfall')?.config).toEqual({ appid: '1154960' });
-    expect(sources.find((source) => source.id === 'erenshor-vault-wowmuch')?.config).toMatchObject({
-      mods: expect.arrayContaining(['interactive-map-companion'])
-    });
   });
 
   it('accepts a valid source shape', () => {

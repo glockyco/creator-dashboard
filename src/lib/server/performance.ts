@@ -103,6 +103,27 @@ export async function loadPerformanceAsset(
   return summarizeAssets([definition], rowsBySelector, range, now)[0] ?? null;
 }
 
+export type FinalCount = { platform: string; total: number; lastCapturedAt: number };
+
+/** The last number collected for this mod on a platform that is gone. */
+export async function loadFinalCount(db: D1Database, id: string): Promise<FinalCount | null> {
+  const definition: PerformanceAssetDefinition | undefined = performanceAssetDefinitions.find(
+    (asset) => asset.id === id
+  );
+  if (!definition?.finalCount) return null;
+
+  const { platform, sourceId, metric, dimension } = definition.finalCount;
+  const row = await db
+    .prepare(
+      `SELECT ts, value FROM metric_points
+       WHERE source_id = ? AND metric = ? AND json_extract(dimensions, '$.' || ?) = ?
+       ORDER BY ts DESC LIMIT 1`
+    )
+    .bind(sourceId, metric, dimension.key, dimension.value)
+    .first<PerformancePoint>();
+  return row && { platform, total: row.value, lastCapturedAt: row.ts };
+}
+
 function summarizeAssets(
   definitions: readonly PerformanceAssetDefinition[],
   rowsBySelector: ReadonlyMap<string, PerformancePoint[]>,
@@ -182,17 +203,6 @@ function selectorsForAssets(definitions: readonly PerformanceAssetDefinition[]):
       cadenceHours: definition.cadenceHours,
       includeHistory: true
     });
-    if (definition.alternateDimension) {
-      selectors.push({
-        id: assetSeriesId(definition.id),
-        sourceId: definition.sourceId,
-        metric: definition.metric,
-        dimensionKey: definition.alternateDimension.key,
-        dimensionValue: definition.alternateDimension.value,
-        cadenceHours: definition.cadenceHours,
-        includeHistory: true
-      });
-    }
     if (definition.kind === 'guide') {
       for (const metric of guideMetricDefinitions) {
         selectors.push({
@@ -261,10 +271,8 @@ async function queryPerformanceRows(
   const rowsBySelector = new Map<string, PerformancePoint[]>();
   for (const selector of selectors) rowsBySelector.set(selector.id, []);
   // D1 permits at most 100 bind variables; each selector uses six, plus three time bounds.
-  for (let start = 0; start < selectors.length;) {
-    let end = Math.min(start + 16, selectors.length);
-    while (end < selectors.length && selectors[end - 1].id === selectors[end].id) end--;
-    const batch = selectors.slice(start, end);
+  for (let start = 0; start < selectors.length; start += 16) {
+    const batch = selectors.slice(start, start + 16);
     const selectorValues = batch.map(() => '(?, ?, ?, ?, ?, ?)').join(', ');
     const selectorParams = batch.flatMap((selector) => [
       selector.id,
@@ -315,7 +323,6 @@ async function queryPerformanceRows(
     for (const row of result.results ?? []) {
       rowsBySelector.get(row.selector_id)?.push({ ts: row.ts, value: row.value });
     }
-    start = end;
   }
   return rowsBySelector;
 }

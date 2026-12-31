@@ -42,8 +42,6 @@
       }
     ])
   );
-  const thunderstoreMods = $derived(data.performance.mods.filter((asset) => asset.platform === 'Thunderstore'));
-  const vaultMods = $derived(data.performance.mods.filter((asset) => asset.platform === 'Erenshor Vault'));
   const groups: OverviewGroup[] = $derived([
     {
       title: 'Steam guides',
@@ -54,14 +52,8 @@
     {
       title: 'Thunderstore mods',
       totalLabel: 'Total downloads',
-      countLabel: `${thunderstoreMods.length} mods`,
-      rows: thunderstoreMods
-    },
-    {
-      title: 'Erenshor Vault mods',
-      totalLabel: 'Total downloads',
-      countLabel: `${vaultMods.length} mods`,
-      rows: vaultMods
+      countLabel: `${data.performance.mods.length} mods`,
+      rows: data.performance.mods
     },
     {
       title: 'Steam reviews',

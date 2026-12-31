@@ -1,19 +1,27 @@
 export type PerformanceAssetKind = 'guide' | 'mod';
 
 export type PerformanceDimension = {
-  key: 'package' | 'slug' | 'mod';
+  key: 'package';
   value: string;
+};
+
+export type FinalCountDefinition = {
+  platform: string;
+  sourceId: string;
+  metric: string;
+  dimension: { key: string; value: string };
 };
 
 export type PerformanceAssetDefinition = {
   id: string;
   name: string;
-  platform: 'Steam' | 'Thunderstore' | 'Erenshor Vault';
+  platform: 'Steam' | 'Thunderstore';
   kind: PerformanceAssetKind;
   sourceId: string;
-  metric: 'views' | 'package_downloads' | 'mod_downloads';
+  metric: 'views' | 'package_downloads';
   dimension: PerformanceDimension | null;
-  alternateDimension?: PerformanceDimension;
+  /** Downloads on a platform that is gone, kept as the last collected number. */
+  finalCount?: FinalCountDefinition;
   cadenceHours: number;
   href: string;
 };
@@ -51,6 +59,13 @@ export const performanceReviewDefinitions = [
     cadenceHours: 1
   }
 ] as const satisfies readonly PerformanceReviewDefinition[];
+
+const erenshorVault = (slug: string): FinalCountDefinition => ({
+  platform: 'Erenshor Vault',
+  sourceId: 'erenshor-vault-wowmuch',
+  metric: 'mod_downloads',
+  dimension: { key: 'slug', value: slug }
+});
 
 export const performanceAssetDefinitions = [
   {
@@ -128,19 +143,8 @@ export const performanceAssetDefinitions = [
     metric: 'package_downloads',
     dimension: { key: 'package', value: 'AdventureGuide' },
     cadenceHours: 1,
-    href: 'https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/'
-  },
-  {
-    id: 'vault-adventure-guide',
-    name: 'Adventure Guide',
-    platform: 'Erenshor Vault',
-    kind: 'mod',
-    sourceId: 'erenshor-vault-wowmuch',
-    metric: 'mod_downloads',
-    dimension: { key: 'slug', value: 'adventure-guide' },
-    alternateDimension: { key: 'mod', value: 'Adventure Guide' },
-    cadenceHours: 1,
-    href: 'https://erenshorvault.app/mod/adventure-guide'
+    href: 'https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/',
+    finalCount: erenshorVault('adventure-guide')
   },
   {
     id: 'thunderstore-interactive-map-companion',
@@ -151,19 +155,8 @@ export const performanceAssetDefinitions = [
     metric: 'package_downloads',
     dimension: { key: 'package', value: 'InteractiveMapCompanion' },
     cadenceHours: 1,
-    href: 'https://thunderstore.io/c/erenshor/p/WoW_Much/InteractiveMapCompanion/'
-  },
-  {
-    id: 'vault-interactive-map-companion',
-    name: 'Interactive Map Companion',
-    platform: 'Erenshor Vault',
-    kind: 'mod',
-    sourceId: 'erenshor-vault-wowmuch',
-    metric: 'mod_downloads',
-    dimension: { key: 'slug', value: 'interactive-map-companion' },
-    alternateDimension: { key: 'mod', value: 'Interactive Map Companion' },
-    cadenceHours: 1,
-    href: 'https://erenshorvault.app/mod/interactive-map-companion'
+    href: 'https://thunderstore.io/c/erenshor/p/WoW_Much/InteractiveMapCompanion/',
+    finalCount: erenshorVault('interactive-map-companion')
   },
   {
     id: 'thunderstore-sprint',
@@ -174,19 +167,8 @@ export const performanceAssetDefinitions = [
     metric: 'package_downloads',
     dimension: { key: 'package', value: 'Sprint' },
     cadenceHours: 1,
-    href: 'https://thunderstore.io/c/erenshor/p/WoW_Much/Sprint/'
-  },
-  {
-    id: 'vault-sprint',
-    name: 'Sprint',
-    platform: 'Erenshor Vault',
-    kind: 'mod',
-    sourceId: 'erenshor-vault-wowmuch',
-    metric: 'mod_downloads',
-    dimension: { key: 'slug', value: 'sprint' },
-    alternateDimension: { key: 'mod', value: 'Sprint' },
-    cadenceHours: 1,
-    href: 'https://erenshorvault.app/mod/sprint'
+    href: 'https://thunderstore.io/c/erenshor/p/WoW_Much/Sprint/',
+    finalCount: erenshorVault('sprint')
   },
   {
     id: 'thunderstore-justice-for-f7',
@@ -197,18 +179,7 @@ export const performanceAssetDefinitions = [
     metric: 'package_downloads',
     dimension: { key: 'package', value: 'JusticeForF7' },
     cadenceHours: 1,
-    href: 'https://thunderstore.io/c/erenshor/p/WoW_Much/JusticeForF7/'
-  },
-  {
-    id: 'vault-justice-for-f7',
-    name: 'Justice for F7',
-    platform: 'Erenshor Vault',
-    kind: 'mod',
-    sourceId: 'erenshor-vault-wowmuch',
-    metric: 'mod_downloads',
-    dimension: { key: 'slug', value: 'justice-for-f7' },
-    alternateDimension: { key: 'mod', value: 'Justice for F7' },
-    cadenceHours: 1,
-    href: 'https://erenshorvault.app/mod/justice-for-f7'
+    href: 'https://thunderstore.io/c/erenshor/p/WoW_Much/JusticeForF7/',
+    finalCount: erenshorVault('justice-for-f7')
   }
 ] as const satisfies readonly PerformanceAssetDefinition[];

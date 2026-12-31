@@ -8,7 +8,7 @@ Give the creator a fast view of guide growth and mod downloads without requiring
 
 ### Requirement: Focused overview
 
-The Overview SHALL present Steam guides, Thunderstore mods, Vault mods, and Steam reviews in separate compact tables.
+The Overview SHALL present Steam guides, Thunderstore mods, and Steam reviews in separate compact tables.
 
 #### Scenario: Multiple assets and platforms
 
@@ -90,6 +90,15 @@ Selecting a guide or mod SHALL show its trend, current total, absolute 24-hour a
 
 - **WHEN** you open a mod detail
 - **THEN** each available platform's downloads and external destination remain distinguishable
+
+### Requirement: Final numbers of a retired platform
+
+When a mod platform is no longer collected, its stored history SHALL be kept. The mod's detail SHALL show the last collected total of that platform, marked as final with the date of that capture. The number SHALL NOT appear on the Overview or count in a current total.
+
+#### Scenario: Erenshor Vault downloads
+
+- **WHEN** you open a mod that was also on the Erenshor Vault
+- **THEN** the detail shows its final Vault downloads and when they were last collected, apart from the Thunderstore numbers
 
 ### Requirement: Native destinations without collection
 
