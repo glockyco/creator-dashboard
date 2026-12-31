@@ -220,4 +220,40 @@ describe('game version collection', () => {
     expect(messages).toHaveLength(2);
     expect(messages[1]).toContain(`recovery: ${SOURCE}`);
   });
+
+  it('announces a new web version once, after storing the first silently', async () => {
+    const collectWeb = async (displayVersion: string, builtAt: string, now: number) => {
+      const discord = globalThis.fetch;
+      vi.stubGlobal('fetch', (url: string | URL, init?: RequestInit) =>
+        String(url) === WEBHOOK
+          ? discord(url, init)
+          : Promise.resolve(new Response(JSON.stringify({ version: 'abc', displayVersion, builtAt })))
+      );
+      const message = {
+        body: { source_id: 'web-version-idle-raiders', dispatch_ts: now, force: false },
+        attempts: 1,
+        ack: vi.fn()
+      };
+      await consumeMessage(message as unknown as Message<JobMsg>, env, now);
+    };
+
+    await collectWeb('2.1.2-web', '2026-12-18T07:56:31.573Z', NOW);
+    await collectWeb('2.1.2-web', '2026-12-18T07:56:31.573Z', NOW + HOUR);
+    expect(messages).toEqual([]);
+
+    await collectWeb('2.2.0-web', '2027-01-05T10:00:00.000Z', NOW + 2 * HOUR);
+    await collectWeb('2.2.0-web', '2027-01-05T10:00:00.000Z', NOW + 3 * HOUR);
+    const published = Date.UTC(2027, 0, 5, 10) / 1000;
+    expect(messages).toEqual([
+      [
+        '**Idle Raiders (web) has a new version**',
+        `Published <t:${published}:f> (<t:${published}:R>)`,
+        '[Patch notes](<https://snobentertainment.com/idle-raiders-second-run#changelog>) · [Steam news](<https://store.steampowered.com/news/app/5267090>)',
+        '-# Build 2.2.0-web (abc)'
+      ].join('\n')
+    ]);
+
+    await collectWeb('2.1.2-web', '2026-12-18T07:56:31.573Z', NOW + 4 * HOUR);
+    expect(messages[1]).toContain('Idle Raiders (web) went back to an older version');
+  });
 });

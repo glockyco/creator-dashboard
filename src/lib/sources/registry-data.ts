@@ -2,7 +2,13 @@ import type { Identity } from '../identities';
 import type { SourceCategory } from '../types/domain';
 
 export type SourceConnector =
-  'steamGuide' | 'steamReviews' | 'steamVersions' | 'thunderstoreTeam' | 'erenshorVaultMods' | 'mediaWikiRecentChanges';
+  | 'steamGuide'
+  | 'steamReviews'
+  | 'steamVersions'
+  | 'webVersion'
+  | 'thunderstoreTeam'
+  | 'erenshorVaultMods'
+  | 'mediaWikiRecentChanges';
 
 export type SourceRecord = {
   id: string;
@@ -25,6 +31,14 @@ export const followedGames = [
   { game: 'Fractured Realms', appid: '3789070' },
   { game: 'Ardenfall Demo', appid: '1837770' }
 ];
+
+export const idleRaidersWeb = {
+  appid: 'idle-raiders-web',
+  game: 'Idle Raiders (web)',
+  versionUrl: 'https://snobentertainment.com/idle-raiders-second-run/play/version.json',
+  patchNotesUrl: 'https://snobentertainment.com/idle-raiders-second-run#changelog',
+  newsUrl: 'https://store.steampowered.com/news/app/5267090'
+};
 
 export const sourceRecords: SourceRecord[] = [
   {
@@ -125,6 +139,15 @@ export const sourceRecords: SourceRecord[] = [
     cadenceHours: 1,
     connector: 'steamVersions',
     config: { games: followedGames }
+  },
+  {
+    id: 'web-version-idle-raiders',
+    identity: 'WoW_Much',
+    name: 'Web Version: Idle Raiders',
+    category: 'event_feed',
+    cadenceHours: 1,
+    connector: 'webVersion',
+    config: idleRaidersWeb
   },
   {
     id: 'thunderstore-wowmuch',

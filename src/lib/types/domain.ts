@@ -22,11 +22,15 @@ export type EventRow = {
   metadata: Record<string, unknown> | null;
 };
 
-/** The version of a game that Steam currently gives to every player. */
+/** The version of a game that every player currently gets. */
 export type GameVersion = {
   app_id: string;
   game: string;
+  /** A newer build has a higher number. */
   build_id: number;
+  /** The build as the game itself names it, shown instead of the number. */
+  build_name?: string;
+  /** Orders answers, so that an outdated one is recognized. */
   change_number: number;
   published_at: number;
 };

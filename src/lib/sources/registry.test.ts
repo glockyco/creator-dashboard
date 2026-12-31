@@ -17,6 +17,7 @@ describe('source registry', () => {
       'steam-reviews-afallon',
       'steam-reviews-ardenfall',
       'steam-versions',
+      'web-version-idle-raiders',
       'thunderstore-wowmuch',
       'erenshor-vault-wowmuch',
       'erenshor-wiki-recent'

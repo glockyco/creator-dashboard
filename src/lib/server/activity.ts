@@ -1,4 +1,4 @@
-import { followedGames, sourceRecords } from '#lib/sources/registry-data.js';
+import { followedGames, idleRaidersWeb, sourceRecords } from '#lib/sources/registry-data.js';
 
 export type ActivityKind = 'review' | 'wiki_edit' | 'game_version';
 export type ActivitySentiment = 'positive' | 'negative';
@@ -46,7 +46,8 @@ export const activitySubjects: ActivitySubject[] = [
   ...Object.entries(sourceNames).map(([id, name]) => ({ id, name })),
   ...followedGames
     .filter(({ game }) => !Object.values(sourceNames).includes(game))
-    .map(({ game, appid }) => ({ id: `steam-app-${appid}`, name: game }))
+    .map(({ game, appid }) => ({ id: `steam-app-${appid}`, name: game })),
+  { id: idleRaidersWeb.appid, name: idleRaidersWeb.game }
 ];
 
 const wikiHosts: Record<string, string> = Object.fromEntries(
@@ -192,7 +193,7 @@ function toNativeContext(
       hrefLabel: precise ? 'View review on Steam' : 'View Steam review list'
     };
   }
-  if (row.kind === 'game_version') return { href: storedUrl.toString(), hrefLabel: 'View patch notes on SteamDB' };
+  if (row.kind === 'game_version') return { href: storedUrl.toString(), hrefLabel: 'View patch notes' };
   if (storedUrl.hostname !== wikiHosts[row.source_id]) return { href: null, hrefLabel: null };
 
   const oldRevision = integerValue(metadata.old_revid);

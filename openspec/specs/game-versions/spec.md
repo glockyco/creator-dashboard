@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Tell you in Discord when a followed game gets a new version on Steam, so that guides and tools can be updated for it.
+Tell you in Discord when a followed game gets a new version, so that guides and tools can be updated for it.
 
 ## Requirements
 
@@ -27,12 +27,21 @@ The application SHALL check the public Steam version of every followed game hour
 
 ### Requirement: Steam is the source
 
-The application SHALL read versions from Steam itself with an anonymous logon, not from a third party's copy, which can be outdated without a sign. It SHALL try another Steam server when one is unreachable, refuses the logon or closes the connection.
+The application SHALL read Steam versions from Steam itself with an anonymous logon, not from a third party's copy, which can be outdated without a sign. It SHALL try another Steam server when one is unreachable, refuses the logon or closes the connection.
 
 #### Scenario: Steam refuses or drops the connection
 
 - **WHEN** no tried server answers the request
 - **THEN** no version is stored, the collection counts as a transient failure and is retried automatically
+
+### Requirement: Web version of Idle Raiders
+
+The application SHALL also check the version file of the web version of Idle Raiders hourly, with its own collector. It SHALL store and announce it like a Steam version, under the name "Idle Raiders (web)" and with the version name from the file, because the web version can change days after Steam.
+
+#### Scenario: New web version
+
+- **WHEN** the version file names a build with another build time than the latest stored one
+- **THEN** Discord receives one message for "Idle Raiders (web)"
 
 ### Requirement: Only trustworthy answers count
 

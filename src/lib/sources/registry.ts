@@ -20,6 +20,7 @@ const fetcherByConnector = {
   steamGuide: fetchers.steamGuide,
   steamReviews: fetchers.steamReviews,
   steamVersions: fetchers.steamVersions,
+  webVersion: fetchers.webVersion,
   thunderstoreTeam: fetchers.thunderstoreTeam,
   erenshorVaultMods: fetchers.erenshorVaultMods,
   mediaWikiRecentChanges: fetchers.mediaWikiRecentChanges
