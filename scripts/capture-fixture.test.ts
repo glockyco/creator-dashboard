@@ -9,6 +9,7 @@ describe('capture-fixture utility', () => {
     expect(connectorKinds).toEqual([
       'steam-guide',
       'steam-reviews',
+      'steam-versions',
       'thunderstore-team',
       'erenshor-vault-mods',
       'mediawiki-recent-changes'

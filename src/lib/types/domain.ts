@@ -22,10 +22,22 @@ export type EventRow = {
   metadata: Record<string, unknown> | null;
 };
 
+/** The version of a game that Steam currently gives to every player. */
+export type GameVersion = {
+  app_id: string;
+  game: string;
+  build_id: number;
+  change_number: number;
+  published_at: number;
+};
+
 export type FetcherInput = { source: SourceDef; env: Env; now: number };
 export type FetcherOutput = {
   metric_points: MetricPoint[];
   events: EventRow[];
+  game_versions?: GameVersion[];
+  /** Set when part of the collection failed. The rest is stored, and the run still counts as failed. */
+  failure?: Error;
 };
 export type Fetcher = (input: FetcherInput) => Promise<FetcherOutput>;
 export type SourceCategory = 'platform' | 'event_feed';

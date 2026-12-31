@@ -2,7 +2,7 @@ import type { Identity } from '../identities';
 import type { SourceCategory } from '../types/domain';
 
 export type SourceConnector =
-  'steamGuide' | 'steamReviews' | 'thunderstoreTeam' | 'erenshorVaultMods' | 'mediaWikiRecentChanges';
+  'steamGuide' | 'steamReviews' | 'steamVersions' | 'thunderstoreTeam' | 'erenshorVaultMods' | 'mediaWikiRecentChanges';
 
 export type SourceRecord = {
   id: string;
@@ -13,6 +13,18 @@ export type SourceRecord = {
   connector: SourceConnector;
   config: Record<string, unknown>;
 };
+
+// To follow another app of the same game, such as the full game after its demo, change only its line here.
+export const followedGames = [
+  { game: 'Erenshor', appid: '2382520' },
+  { game: 'Ancient Kingdoms', appid: '2241380' },
+  { game: 'Afallon', appid: '2597810' },
+  { game: 'The Bloodline', appid: '1159290' },
+  { game: 'Idle Raiders', appid: '5267090' },
+  { game: 'Horses of Hoofprint Bay', appid: '3727090' },
+  { game: 'Fractured Realms', appid: '3789070' },
+  { game: 'Ardenfall Demo', appid: '1837770' }
+];
 
 export const sourceRecords: SourceRecord[] = [
   {
@@ -104,6 +116,15 @@ export const sourceRecords: SourceRecord[] = [
     cadenceHours: 1,
     connector: 'steamReviews',
     config: { appid: '1154960' }
+  },
+  {
+    id: 'steam-versions',
+    identity: 'WoW_Much',
+    name: 'Steam Versions',
+    category: 'event_feed',
+    cadenceHours: 1,
+    connector: 'steamVersions',
+    config: { games: followedGames }
   },
   {
     id: 'thunderstore-wowmuch',

@@ -19,6 +19,7 @@ export type SourceDef = z.infer<typeof SourceDef> & { category: SourceCategory }
 const fetcherByConnector = {
   steamGuide: fetchers.steamGuide,
   steamReviews: fetchers.steamReviews,
+  steamVersions: fetchers.steamVersions,
   thunderstoreTeam: fetchers.thunderstoreTeam,
   erenshorVaultMods: fetchers.erenshorVaultMods,
   mediaWikiRecentChanges: fetchers.mediaWikiRecentChanges

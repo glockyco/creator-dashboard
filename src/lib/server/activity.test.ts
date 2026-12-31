@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getActivity } from './activity';
+import { activitySubjects, getActivity, type ActivityKind } from './activity';
 
 type Row = {
   source_id: string;
   external_id: string;
   ts: number;
-  kind: 'review' | 'wiki_edit';
+  kind: ActivityKind;
   author: string | null;
   title: string | null;
   body: string | null;
@@ -79,8 +79,14 @@ describe('getActivity', () => {
       href: 'https://erenshor.wiki.gg/wiki/Special:Diff/1001/1002',
       hrefLabel: 'View difference on the wiki'
     });
-    expect(calls[0].sql).toContain("kind IN ('review', 'wiki_edit')");
+    expect(calls[0].sql).toContain("kind IN ('review', 'wiki_edit', 'game_version')");
     expect(calls[0].sql).toContain('ORDER BY ts DESC, source_id DESC, external_id DESC');
+  });
+
+  it('offers each game once, with or without reviews', () => {
+    const names = activitySubjects.map((subject) => subject.name);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).toEqual(expect.arrayContaining(['Erenshor', 'The Bloodline', 'Erenshor Wiki']));
   });
 
   it('labels a generic Steam destination as the review list', async () => {
@@ -104,7 +110,7 @@ describe('getActivity', () => {
 
     await getActivity(db, {
       kind: 'review',
-      sourceId: 'steam-reviews-erenshor',
+      subject: { id: 'steam-reviews-erenshor', name: 'Erenshor' },
       sentiment: 'positive',
       since: 500,
       limit: 25
@@ -114,7 +120,7 @@ describe('getActivity', () => {
     expect(calls[0].sql).toContain('source_id = ?');
     expect(calls[0].sql).toContain("json_extract(metadata, '$.voted_up') = ?");
     expect(calls[0].sql).toContain('ts >= ?');
-    expect(calls[0].bindings).toEqual(['review', 'steam-reviews-erenshor', 1, 500, 26]);
+    expect(calls[0].bindings).toEqual(['review', 'steam-reviews-erenshor', 'Erenshor', 1, 500, 26]);
   });
 
   it('uses all three ordering keys when same-time events cross a page boundary', async () => {

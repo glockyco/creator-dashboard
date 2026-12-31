@@ -18,11 +18,12 @@ type SmokeSource = {
   category: string;
   cadenceHours: number;
   config: Record<string, unknown>;
-  fetcher: (input: {
-    source: SmokeSource;
-    env: Env;
-    now: number;
-  }) => Promise<{ metric_points: SmokeMetric[]; events: SmokeEvent[] }>;
+  fetcher: (input: { source: SmokeSource; env: Env; now: number }) => Promise<{
+    metric_points: SmokeMetric[];
+    events: SmokeEvent[];
+    game_versions?: SmokeGameVersion[];
+    failure?: Error;
+  }>;
 };
 
 type SmokeMetric = {
@@ -44,6 +45,8 @@ type SmokeEvent = {
   metadata: Record<string, unknown> | null;
 };
 
+type SmokeGameVersion = { game: string; build_id: number; published_at: number };
+
 export type SmokeResult = {
   source_id: string;
   name: string;
@@ -55,6 +58,7 @@ export type SmokeResult = {
   error?: string;
   sample_metrics: Array<{ metric: string; value: number; dimensions: Record<string, unknown> | null }>;
   sample_events: Array<{ kind: string; title: string | null; ts: number }>;
+  game_versions?: SmokeGameVersion[];
 };
 
 export function parseSmokeArgs(argv: string[]): SmokeArgs {
@@ -119,7 +123,8 @@ export async function runSmokeSources(options: {
       results.push({
         source_id: source.id,
         name: source.name,
-        status: 'ok',
+        status: output.failure ? 'failed' : 'ok',
+        error: output.failure?.message,
         metric_points: output.metric_points.length,
         events: output.events.length,
         duration_ms: Date.now() - started,
@@ -128,7 +133,8 @@ export async function runSmokeSources(options: {
           .map((point) => ({ metric: point.metric, value: point.value, dimensions: point.dimensions })),
         sample_events: output.events
           .slice(0, 3)
-          .map((event) => ({ kind: event.kind, title: event.title, ts: event.ts }))
+          .map((event) => ({ kind: event.kind, title: event.title, ts: event.ts })),
+        game_versions: output.game_versions
       });
     } catch (error) {
       results.push({
@@ -216,6 +222,10 @@ function printResults(results: SmokeResult[]): void {
     } else if (result.status === 'skipped')
       console.log(`skipped ${result.source_id}: missing ${result.missing_secrets?.join(', ')}`);
     else console.log(`failed ${result.source_id}: ${result.error}`);
+    for (const version of result.game_versions ?? [])
+      console.log(
+        `  version ${version.game}: build ${version.build_id}, published ${new Date(version.published_at).toISOString()}`
+      );
   }
 }
 

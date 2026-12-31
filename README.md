@@ -1,6 +1,6 @@
 # Creator Dashboard
 
-Creator Dashboard brings Steam guide growth, mod downloads, Steam reviews and Erenshor Wiki edits into one private dashboard. It is a personal, single-tenant app configured for the glockyco projects, not a hosted service you can sign up for.
+Creator Dashboard brings Steam guide growth, mod downloads, Steam reviews, new game versions and Erenshor Wiki edits into one private dashboard. It is a personal, single-tenant app configured for the glockyco projects, not a hosted service you can sign up for.
 
 The [live dashboard](https://dashboard.glockyco.com) requires Cloudflare Access authorization.
 
@@ -24,14 +24,14 @@ Local development skips Access authentication. To exercise the Worker runtime an
 ## Use the dashboard
 
 - Open Overview to compare guide engagement, mod downloads and review counts. Choose a date range or open an asset for its history. Missing history is shown as unavailable, not zero growth.
-- Open Activity to read Steam reviews and wiki edits. Filter by type, game or wiki, date range and review sentiment, then follow the native links for context.
+- Open Activity to read Steam reviews, wiki edits and new versions of the followed games. Filter by type, game or wiki, date range and review sentiment, then follow the native links for context.
 - Open Issues to investigate collection failures, inspect attempts and request a retry. Recovered incidents remain available for investigation.
 
 GitHub, Search Console and Cloudflare Analytics open their native sites. The dashboard does not collect their data.
 
 ## Collection and deployment
 
-The SvelteKit app runs on Cloudflare Workers behind Cloudflare Access. Scheduled collection runs through a queue and stores metrics, events and incident history in D1. Failed collection and recovery can send notifications with investigation links to the configured Discord webhook. Collectors make requests to their upstream platforms.
+The SvelteKit app runs on Cloudflare Workers behind Cloudflare Access. Scheduled collection runs through a queue and stores metrics, events and incident history in D1. Failed collection and recovery can send notifications with investigation links to the configured Discord webhook, and so does each new version of a followed game. Collectors make requests to their upstream platforms.
 
 The app is configured for one deployment. Before deploying a separate instance, configure its Cloudflare resources in [wrangler.toml](wrangler.toml), Access application and secrets. Adapt the collection targets in [the source registry](src/lib/sources/registry-data.ts) to your projects.
 

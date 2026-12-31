@@ -68,6 +68,12 @@ describe('orchestration error classification', () => {
     });
   });
 
+  it('classifies several failures by the one that retrying cannot fix', () => {
+    const outage = new FetchError(503, 'down');
+    expect(classify(new AggregateError([outage, outage])).tier).toBe('transient');
+    expect(classify(new AggregateError([outage, new InvalidResponseError('gone')])).tier).toBe('permanent');
+  });
+
   it('parses date Retry-After values', () => {
     vi.setSystemTime(new Date('2026-05-04T00:00:00Z'));
     expect(parseRetryAfter(new Headers({ 'Retry-After': 'Mon, 04 May 2026 00:05:00 GMT' }))).toBe(300);

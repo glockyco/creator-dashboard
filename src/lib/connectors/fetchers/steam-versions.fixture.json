@@ -1,0 +1,21 @@
+{
+  "data": {
+    "2382520": {
+      "_change_number": 42515324,
+      "appid": "2382520",
+      "common": {
+        "name": "Erenshor"
+      },
+      "depots": {
+        "branches": {
+          "public": {
+            "buildid": "27574246",
+            "timebuildupdated": "1797868500",
+            "timeupdated": "1797868525"
+          }
+        }
+      }
+    }
+  },
+  "status": "success"
+}

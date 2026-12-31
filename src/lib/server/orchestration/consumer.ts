@@ -7,9 +7,10 @@ import {
   recordCollectionFailure,
   type CollectionIncident
 } from '#lib/server/incidents/index.js';
+import { sendGameVersionNotices } from '#lib/server/game-versions.js';
 import { log } from '#lib/server/log.js';
 import { classify } from './errors';
-import { successStatements } from './persist';
+import { outputStatements, successStatements } from './persist';
 
 export async function consumeMessage(message: Message<JobMsg>, env: Env, now = Date.now()): Promise<void> {
   const { source_id, force } = message.body;
@@ -35,6 +36,12 @@ export async function consumeMessage(message: Message<JobMsg>, env: Env, now = D
 
   try {
     const output = await source.fetcher({ source, env, now });
+    if (output.failure) {
+      const partial = outputStatements(env.DB, source_id, now, output);
+      if (partial.length > 0) await env.DB.batch(partial);
+      if (output.game_versions) await announceGameVersions(env, now);
+      throw output.failure;
+    }
     const activeIncident = await getActiveIncident(env.DB, source_id);
     const statements = successStatements(env.DB, source_id, now, output, !force);
     if (activeIncident) statements.push(prepareIncidentResolution(env.DB, activeIncident.id, now));
@@ -63,6 +70,8 @@ export async function consumeMessage(message: Message<JobMsg>, env: Env, now = D
         });
       }
     }
+
+    if (output.game_versions) await announceGameVersions(env, now);
 
     message.ack();
   } catch (err) {
@@ -102,5 +111,16 @@ export async function consumeMessage(message: Message<JobMsg>, env: Env, now = D
     }
 
     message.retry({ delaySeconds: retryDelaySeconds ?? 300 });
+  }
+}
+
+async function announceGameVersions(env: Env, now: number): Promise<void> {
+  try {
+    await sendGameVersionNotices(env, now);
+  } catch (error) {
+    // The versions are stored, so the hourly watchdog sends what is missing.
+    log('error', 'reading unsent game versions failed', {
+      error: error instanceof Error ? error.message : String(error)
+    });
   }
 }

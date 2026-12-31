@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Bring recent Steam reviews and Erenshor Wiki edits into one readable feed while keeping native pages available for detailed inspection.
+Bring recent Steam reviews, Erenshor Wiki edits and game versions into one readable feed while keeping native pages available for detailed inspection.
 
 ## Requirements
 
 ### Requirement: Recent activity previews
 
-The Overview SHALL show separate newest-first previews of Steam reviews and wiki changes, reviews first. Each preview SHALL show up to six events from the selected range and link to Activity filtered to its type. Activity SHALL offer the full feed, ordered by event time and identified by game or wiki, type, and relative time.
+The Overview SHALL show separate newest-first previews of Steam reviews and wiki changes, reviews first. Each preview SHALL show up to six events from the selected range and link to Activity filtered to its type. Activity SHALL offer the full feed, ordered by event time and identified by game or wiki, type, and relative time. New game versions SHALL appear on Activity only.
 
 #### Scenario: Mixed events
 
@@ -27,7 +27,7 @@ The Overview SHALL show separate newest-first previews of Steam reviews and wiki
 
 ### Requirement: Task-specific filters
 
-Activity SHALL support type, game or wiki, date range, and review sentiment filters. Filtering SHALL not require knowing collector IDs.
+Activity SHALL support type, game or wiki, date range, and review sentiment filters. Filtering SHALL not require knowing collector IDs. A game SHALL appear once in the filter and cover both its reviews and its versions.
 
 #### Scenario: Negative reviews
 
@@ -36,7 +36,7 @@ Activity SHALL support type, game or wiki, date range, and review sentiment filt
 
 ### Requirement: Actionable event information
 
-A Steam review SHALL show its sentiment, game, excerpt, timestamp, and available playtime, with a native Steam link. A wiki edit SHALL show its page, editor, timestamp, available summary and net size change, with a native revision or diff link when revision identifiers exist.
+A Steam review SHALL show its sentiment, game, excerpt, timestamp, and available playtime, with a native Steam link. A wiki edit SHALL show its page, editor, timestamp, available summary and net size change, with a native revision or diff link when revision identifiers exist. A game version SHALL show its game, publication time, build number and a link to its patch notes.
 
 #### Scenario: Inspect a wiki change
 

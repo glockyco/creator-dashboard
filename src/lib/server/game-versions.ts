@@ -1,0 +1,115 @@
+import type { GameVersion } from '#lib/types/domain.js';
+import { postDiscord } from './alerts/discord';
+import { log } from './log';
+
+// Shared by the Discord message and the Activity event. Steam gives newer builds higher IDs.
+const titleSql =
+  "game || CASE WHEN build_id < previous_build_id THEN ' went back to an older version' ELSE ' has a new version' END";
+
+const patchNotesUrl = (appId: string) => `https://steamdb.info/app/${appId}/patchnotes/`;
+const steamNewsUrl = (appId: string) => `https://store.steampowered.com/news/app/${appId}`;
+
+/**
+ * Stores a version only if it differs from the app's latest one and Steam reported it later. The comparison
+ * happens inside the insert, so two deliveries of the same job cannot both record a change.
+ */
+export function gameVersionStatements(
+  db: D1Database,
+  sourceId: string,
+  now: number,
+  version: GameVersion
+): D1PreparedStatement[] {
+  return [
+    db
+      .prepare(
+        `INSERT INTO game_versions (
+           app_id, game, build_id, change_number, published_at, seen_at, previous_build_id, notification_state
+         )
+         SELECT ?, ?, ?, ?, ?, ?, latest.build_id,
+           CASE WHEN latest.build_id IS NULL THEN 'not_required' ELSE 'pending' END
+         FROM (SELECT 1)
+         LEFT JOIN (
+           SELECT build_id, change_number FROM game_versions WHERE app_id = ? ORDER BY id DESC LIMIT 1
+         ) AS latest ON TRUE
+         WHERE latest.build_id IS NULL OR (latest.build_id <> ? AND latest.change_number < ?)`
+      )
+      .bind(
+        version.app_id,
+        version.game,
+        version.build_id,
+        version.change_number,
+        version.published_at,
+        now,
+        version.app_id,
+        version.build_id,
+        version.change_number
+      ),
+    db
+      .prepare(
+        `INSERT INTO events (source_id, external_id, ts, kind, author, title, body, url, metadata)
+         SELECT ?, CAST(id AS TEXT), published_at, 'game_version', NULL, ${titleSql}, 'Build ' || build_id, ?,
+           json_object('game', game)
+         FROM game_versions
+         WHERE id = (SELECT MAX(id) FROM game_versions WHERE app_id = ?) AND previous_build_id IS NOT NULL
+         ON CONFLICT(source_id, external_id) DO NOTHING`
+      )
+      .bind(sourceId, patchNotesUrl(version.app_id), version.app_id)
+  ];
+}
+
+type NoticeRow = { id: number; app_id: string; build_id: number; published_at: number; title: string };
+
+/** Sends one Discord message for each change that has none yet. */
+export async function sendGameVersionNotices(env: Env, now: number): Promise<void> {
+  const unsent = await env.DB.prepare(
+    `SELECT id, app_id, build_id, published_at, ${titleSql} AS title FROM game_versions
+     WHERE notification_state IN ('pending', 'failed')
+     ORDER BY id`
+  ).all<NoticeRow>();
+  for (const notice of unsent.results) {
+    try {
+      await sendNotice(env, notice, now);
+    } catch (error) {
+      log('error', 'Discord game version notification failed', {
+        game_version_id: notice.id,
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  }
+}
+
+async function sendNotice(env: Env, notice: NoticeRow, now: number): Promise<void> {
+  const claim = await env.DB.prepare(
+    `UPDATE game_versions SET notification_state = 'sending', notification_attempted_at = ?
+     WHERE id = ? AND notification_state IN ('pending', 'failed')`
+  )
+    .bind(now, notice.id)
+    .run();
+  if (claim.meta.changes !== 1) return;
+
+  try {
+    await postDiscord(env.DISCORD_ALERTS_WEBHOOK, noticeContent(notice));
+  } catch (error) {
+    await env.DB.prepare(
+      "UPDATE game_versions SET notification_state = 'failed' WHERE id = ? AND notification_state = 'sending'"
+    )
+      .bind(notice.id)
+      .run();
+    throw error;
+  }
+
+  await env.DB.prepare("UPDATE game_versions SET notification_state = 'sent', notified_at = ? WHERE id = ?")
+    .bind(now, notice.id)
+    .run();
+}
+
+function noticeContent(notice: NoticeRow): string {
+  const published = Math.floor(notice.published_at / 1000);
+  // Angle brackets around a link stop Discord from adding a preview card.
+  return [
+    `**${notice.title}**`,
+    `Published <t:${published}:f> (<t:${published}:R>)`,
+    `[Patch notes](<${patchNotesUrl(notice.app_id)}>) · [Steam news](<${steamNewsUrl(notice.app_id)}>)`,
+    `-# Build ${notice.build_id}`
+  ].join('\n');
+}

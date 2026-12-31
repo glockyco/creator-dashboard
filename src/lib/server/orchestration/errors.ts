@@ -13,6 +13,15 @@ export type Failure = {
 export const parseRetryAfter = parseConnectorRetryAfter;
 
 export function classify(err: unknown): Failure {
+  // Several independent requests failed. One that retrying cannot fix alerts at once.
+  if (err instanceof AggregateError && err.errors.length > 0) {
+    const failures = err.errors.map(classify);
+    return (
+      failures.find((failure) => failure.tier === 'permanent') ??
+      failures.find((failure) => failure.tier === 'rate_limited') ??
+      failures[0]
+    );
+  }
   if (err instanceof z.ZodError)
     return { tier: 'permanent', statusCode: null, retryAfterSeconds: null, errorClass: 'schema_drift' };
   if (err instanceof InvalidResponseError)

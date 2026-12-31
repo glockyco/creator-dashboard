@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
+import { sourceRecords } from '../../src/lib/sources/registry-data.ts';
 
 export type AccessFixture = {
   issuerDomain: string;
@@ -167,23 +168,8 @@ const guideSignalSeedSql = performanceSeries
     )
   )
   .join('\n');
-const retainedSourceIds = [
-  'steam-guide-erenshor',
-  'steam-guide-ak',
-  'steam-guide-fractured-realms',
-  'steam-guide-afallon',
-  'steam-guide-idle-raiders',
-  'steam-guide-ardenfall',
-  'steam-reviews-erenshor',
-  'steam-reviews-ak',
-  'steam-reviews-afallon',
-  'steam-reviews-ardenfall',
-  'thunderstore-wowmuch',
-  'erenshor-vault-wowmuch',
-  'erenshor-wiki-recent'
-];
-const runSeedSql = retainedSourceIds
-  .map((sourceId) =>
+const runSeedSql = sourceRecords
+  .map(({ id: sourceId }) =>
     sourceId === 'erenshor-wiki-recent'
       ? `INSERT INTO fetcher_runs (source_id, last_run_at, last_success_at, last_status, last_error, consecutive_failures) VALUES ('${sourceId}', ${seedNow - hourMs}, ${seedNow - 2 * dayMs}, 'permanent_failure', 'Preview seed: wiki request rejected.', 2);`
       : `INSERT INTO fetcher_runs (source_id, last_run_at, last_success_at, last_status, last_error, consecutive_failures) VALUES ('${sourceId}', ${seedNow - hourMs}, ${seedNow - hourMs}, 'success', NULL, 0);`
@@ -194,6 +180,7 @@ export const e2eSeedSql = `DELETE FROM fetcher_failures;
 DELETE FROM collection_incidents;
 DELETE FROM fetcher_runs;
 DELETE FROM events;
+DELETE FROM game_versions;
 DELETE FROM metric_points;
 ${performanceSeedSql}
 ${guideSignalSeedSql}
@@ -201,6 +188,7 @@ INSERT INTO metric_points (source_id, metric, ts, value, dimensions) VALUES ('er
 INSERT INTO events (source_id, external_id, ts, kind, author, title, body, url, metadata) VALUES ('steam-reviews-erenshor', 'review-positive', ${seedNow - 2 * hourMs}, 'review', NULL, 'Positive review', 'The latest update works well.', 'https://steamcommunity.com/app/2382520/reviews/?browsefilter=mostrecent', '{"native_link_kind":"review_list","voted_up":true,"playtime_at_review":600}');
 INSERT INTO events (source_id, external_id, ts, kind, author, title, body, url, metadata) VALUES ('steam-reviews-afallon', 'review-negative', ${seedNow - 3 * hourMs}, 'review', NULL, 'Negative review', 'The current build needs more polish.', 'https://steamcommunity.com/app/2597810/reviews/?browsefilter=mostrecent', '{"native_link_kind":"review_list","voted_up":false,"playtime_at_review":180}');
 INSERT INTO events (source_id, external_id, ts, kind, author, title, body, url, metadata) VALUES ('erenshor-wiki-recent', 'wiki-edit-1', ${seedNow - hourMs}, 'wiki_edit', 'Preview editor', 'Erenshor map route', 'Updated a route description.', 'https://erenshor.wiki.gg/wiki/Special:Diff/100/101', '{"native_link_kind":"diff","old_revid":100,"revid":101,"size_delta":42}');
+INSERT INTO events (source_id, external_id, ts, kind, author, title, body, url, metadata) VALUES ('steam-versions', '9', ${seedNow - 4 * hourMs}, 'game_version', NULL, 'Erenshor has a new version', 'Build 27574246', 'https://steamdb.info/app/2382520/patchnotes/', '{"game":"Erenshor"}');
 ${runSeedSql}
 INSERT INTO collection_incidents (id, source_id, first_failure_at, last_failure_at, latest_tier, latest_status_code, latest_error, attempt_count, last_success_at, failure_notification_state, failure_notified_at) VALUES (1001, 'erenshor-wiki-recent', ${seedNow - 2 * hourMs}, ${seedNow - hourMs}, 'permanent', 403, 'Preview seed: upstream rejected the wiki request.', 2, ${seedNow - 2 * dayMs}, 'sent', ${seedNow - hourMs});
 INSERT INTO fetcher_failures (source_id, ts, tier, status_code, error_message, incident_id, retry_scheduled_at) VALUES ('erenshor-wiki-recent', ${seedNow - 2 * hourMs}, 'transient', 503, 'Preview seed: upstream unavailable.', 1001, ${seedNow - hourMs});

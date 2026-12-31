@@ -25,6 +25,10 @@ class TestPreparedStatement {
   }
 
   async run(): Promise<D1Result> {
+    return this.execute();
+  }
+
+  execute(): D1Result {
     const result = this.database.prepare(this.sql).run(...this.values);
     return { results: [], meta: { changes: Number(result.changes) } } as unknown as D1Result;
   }
@@ -45,11 +49,11 @@ export function d1Fixture(throughMigration?: string): { sqlite: DatabaseSync; d1
     prepare(sql: string) {
       return new TestPreparedStatement(sqlite, sql) as unknown as D1PreparedStatement;
     },
+    // Runs without yielding, because D1 never interleaves two batches.
     async batch(statements: D1PreparedStatement[]) {
       sqlite.exec('BEGIN');
       try {
-        const results: D1Result[] = [];
-        for (const statement of statements) results.push(await statement.run());
+        const results = statements.map((statement) => (statement as unknown as TestPreparedStatement).execute());
         sqlite.exec('COMMIT');
         return results;
       } catch (error) {

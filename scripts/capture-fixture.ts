@@ -1,9 +1,11 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { followedGames } from '../src/lib/sources/registry-data.ts';
 
 export const connectorKinds = [
   'steam-guide',
   'steam-reviews',
+  'steam-versions',
   'thunderstore-team',
   'erenshor-vault-mods',
   'mediawiki-recent-changes'
@@ -112,6 +114,7 @@ function sourceConnector(source: CaptureSource): ConnectorKind | undefined {
   if (source.connector) return source.connector;
   if (source.id.startsWith('steam-guide-')) return 'steam-guide';
   if (source.id.startsWith('steam-reviews-')) return 'steam-reviews';
+  if (source.id === 'steam-versions') return 'steam-versions';
   if (source.id.startsWith('thunderstore-')) return 'thunderstore-team';
   if (source.id.startsWith('erenshor-vault-')) return 'erenshor-vault-mods';
   if (source.id.includes('wiki-recent')) return 'mediawiki-recent-changes';
@@ -151,6 +154,9 @@ const defaultSources: CaptureSource[] = [
   source('steam-reviews-ak', 'steam-reviews', { appid: '2241380' }, captureSteamReviews),
   source('steam-reviews-afallon', 'steam-reviews', { appid: '2597810' }, captureSteamReviews),
   source('steam-reviews-ardenfall', 'steam-reviews', { appid: '1154960' }, captureSteamReviews),
+  source('steam-versions', 'steam-versions', { games: followedGames }, async () => {
+    await fetch(`https://api.steamcmd.net/v1/info/${followedGames[0].appid}`);
+  }),
   source('thunderstore-wowmuch', 'thunderstore-team', { namespace: 'WoW_Much', community: 'erenshor' }, async () => {
     await fetch('https://thunderstore.io/c/erenshor/api/v1/package/');
   }),

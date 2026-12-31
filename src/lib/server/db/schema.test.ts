@@ -34,7 +34,14 @@ describe('D1 schema migrations', () => {
       .all()
       .map((row) => row.name);
 
-    expect(tables).toEqual(['collection_incidents', 'events', 'fetcher_failures', 'fetcher_runs', 'metric_points']);
+    expect(tables).toEqual([
+      'collection_incidents',
+      'events',
+      'fetcher_failures',
+      'fetcher_runs',
+      'game_versions',
+      'metric_points'
+    ]);
     expect(indexes).toEqual([
       'idx_ci_active_source',
       'idx_ci_resolved_last_failure',
@@ -45,6 +52,7 @@ describe('D1 schema migrations', () => {
       'idx_ff_incident_ts',
       'idx_ff_source_ts',
       'idx_ff_ts',
+      'idx_gv_app',
       'idx_mp_logical',
       'idx_mp_source_metric_ts',
       'idx_mp_ts'

@@ -8,6 +8,8 @@
     dateStyle: 'medium',
     timeStyle: 'short'
   });
+  const kindLabels = { review: 'Steam review', wiki_edit: 'Wiki edit', game_version: 'Game version' };
+  const kindTones = { review: 'text-warning', wiki_edit: 'text-glockyco', game_version: 'text-success' };
   const hoursFormatter = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
   const bytesFormatter = new Intl.NumberFormat('en-GB');
 
@@ -58,9 +60,10 @@
           name="type"
           value={data.filters.type}
         >
-          <option value="all">Reviews and wiki edits</option>
+          <option value="all">All types</option>
           <option value="review">Steam reviews</option>
           <option value="wiki_edit">Wiki edits</option>
+          <option value="game_version">Game versions</option>
         </select>
       </label>
 
@@ -141,8 +144,8 @@
               <div class="flex items-start justify-between gap-4">
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                    <span class={`font-semibold ${item.kind === 'wiki_edit' ? 'text-glockyco' : 'text-warning'}`}>
-                      {item.kind === 'review' ? 'Steam review' : 'Wiki edit'}
+                    <span class={`font-semibold ${kindTones[item.kind]}`}>
+                      {kindLabels[item.kind]}
                     </span>
                     <span class="text-border" aria-hidden="true">·</span>
                     <span class="font-medium text-fg-muted">{item.sourceName}</span>

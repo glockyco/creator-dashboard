@@ -1,0 +1,225 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { JobMsg } from '#lib/types/orchestration.js';
+import { getActivity } from './activity';
+import { d1Fixture } from './db/test-d1';
+import { consumeMessage } from './orchestration/consumer';
+import { consumeDlqMessage } from './orchestration/dlq';
+import { runWatchdog } from './orchestration/watchdog';
+
+const NOW = 1_800_000_000_000;
+const HOUR = 3_600_000;
+const WEBHOOK = 'https://discord.invalid/hook';
+const SOURCE = 'steam-versions';
+const ERENSHOR = '2382520';
+
+let sqlite: ReturnType<typeof d1Fixture>['sqlite'];
+let env: Env;
+/** Answers by app ID. An app without one gets the unchanged default version. */
+let steamAnswers: Record<string, unknown>;
+let steamStatus: number;
+let discordStatus: number;
+let messages: string[];
+
+beforeEach(() => {
+  const fixture = d1Fixture();
+  sqlite = fixture.sqlite;
+  env = { DB: fixture.d1, DISCORD_ALERTS_WEBHOOK: WEBHOOK } as unknown as Env;
+  steamAnswers = {};
+  steamStatus = 200;
+  discordStatus = 204;
+  messages = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string | URL, init?: RequestInit) => {
+      if (String(url) !== WEBHOOK) {
+        const appId = String(url).split('/').at(-1)!;
+        return new Response(JSON.stringify(steamAnswers[appId] ?? answer(50, 1, appId)), { status: steamStatus });
+      }
+      if (discordStatus === 204) messages.push((JSON.parse(String(init?.body)) as { content: string }).content);
+      return new Response(null, { status: discordStatus });
+    })
+  );
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+function answer(buildId: number, changeNumber: number, appId = ERENSHOR) {
+  return {
+    data: {
+      [appId]: {
+        _change_number: changeNumber,
+        depots: { branches: { public: { buildid: String(buildId), timeupdated: '1797868525' } } }
+      }
+    }
+  };
+}
+
+async function deliver(now: number, attempts = 1) {
+  const message = {
+    body: { source_id: SOURCE, dispatch_ts: now, force: false },
+    attempts,
+    ack: vi.fn(),
+    retry: vi.fn()
+  };
+  await consumeMessage(message as unknown as Message<JobMsg>, env, now);
+  return message;
+}
+
+async function collect(steam: unknown, now: number, attempts = 1) {
+  steamAnswers[ERENSHOR] = steam;
+  return deliver(now, attempts);
+}
+
+const storedBuilds = (appId = ERENSHOR) =>
+  sqlite
+    .prepare('SELECT build_id FROM game_versions WHERE app_id = ? ORDER BY id')
+    .all(appId)
+    .map((row) => row.build_id);
+
+describe('game version collection', () => {
+  it('stores the first version silently', async () => {
+    await collect(answer(100, 1), NOW);
+    await collect(answer(100, 2), NOW + HOUR);
+    await runWatchdog(env, NOW + HOUR);
+
+    expect(
+      sqlite.prepare('SELECT COUNT(DISTINCT app_id) AS games, COUNT(*) AS versions FROM game_versions').get()
+    ).toEqual({ games: 8, versions: 8 });
+    expect(sqlite.prepare('SELECT DISTINCT seen_at FROM game_versions').all()).toEqual([{ seen_at: NOW }]);
+    expect(messages).toEqual([]);
+    expect((await getActivity(env.DB)).items).toEqual([]);
+  });
+
+  it('sends one message for each change and shows it in Activity', async () => {
+    await collect(answer(100, 1), NOW);
+    await collect(answer(200, 2), NOW + HOUR);
+    await collect(answer(200, 3), NOW + 2 * HOUR);
+    await runWatchdog(env, NOW + 2 * HOUR);
+
+    expect(messages).toEqual([
+      [
+        '**Erenshor has a new version**',
+        'Published <t:1797868525:f> (<t:1797868525:R>)',
+        '[Patch notes](<https://steamdb.info/app/2382520/patchnotes/>) · [Steam news](<https://store.steampowered.com/news/app/2382520>)',
+        '-# Build 200'
+      ].join('\n')
+    ]);
+    expect((await getActivity(env.DB)).items).toMatchObject([
+      {
+        kind: 'game_version',
+        sourceName: 'Erenshor',
+        title: 'Erenshor has a new version',
+        ts: 1_797_868_525_000,
+        href: 'https://steamdb.info/app/2382520/patchnotes/'
+      }
+    ]);
+
+    expect(
+      (await getActivity(env.DB, { subject: { id: 'steam-reviews-erenshor', name: 'Erenshor' } })).items
+    ).toHaveLength(1);
+    expect(
+      (await getActivity(env.DB, { subject: { id: 'steam-reviews-ak', name: 'Ancient Kingdoms' } })).items
+    ).toEqual([]);
+
+    await collect(answer(300, 4), NOW + 3 * HOUR);
+    expect(messages).toHaveLength(2);
+  });
+
+  it('sends one message when the same job is delivered twice, in turn or at once', async () => {
+    await collect(answer(100, 1), NOW);
+    await collect(answer(200, 2), NOW + HOUR);
+    await collect(answer(200, 2), NOW + HOUR, 2);
+    expect(messages).toHaveLength(1);
+
+    steamAnswers[ERENSHOR] = answer(300, 3);
+    await Promise.all([deliver(NOW + 2 * HOUR, 2), deliver(NOW + 2 * HOUR, 2)]);
+    expect(messages).toHaveLength(2);
+    expect(storedBuilds()).toEqual([100, 200, 300]);
+  });
+
+  it('announces a return to an older version and ignores an outdated answer', async () => {
+    await collect(answer(100, 1), NOW);
+    await collect(answer(200, 2), NOW + HOUR);
+    await collect(answer(100, 1), NOW + 2 * HOUR);
+    expect(storedBuilds()).toEqual([100, 200]);
+
+    await collect(answer(100, 3), NOW + 3 * HOUR);
+    expect(storedBuilds()).toEqual([100, 200, 100]);
+    expect(messages).toHaveLength(2);
+    expect(messages[1]).toContain('Erenshor went back to an older version');
+  });
+
+  it('retries a rejected or interrupted message without repeating a delivered one', async () => {
+    await collect(answer(100, 1), NOW);
+    discordStatus = 500;
+    const message = await collect(answer(200, 2), NOW + HOUR);
+    expect(message.ack).toHaveBeenCalledOnce();
+    expect(sqlite.prepare('SELECT COUNT(*) AS count FROM collection_incidents').get()).toEqual({ count: 0 });
+
+    discordStatus = 204;
+    await runWatchdog(env, NOW + 2 * HOUR);
+    await runWatchdog(env, NOW + 3 * HOUR);
+    expect(messages.filter((content) => content.includes('Build 200'))).toHaveLength(1);
+
+    // The worker stopped after claiming the message.
+    sqlite.exec(`UPDATE game_versions SET notification_state = 'sending', notification_attempted_at = ${NOW + 3 * HOUR}
+                 WHERE build_id = 200`);
+    await runWatchdog(env, NOW + 4 * HOUR);
+    expect(messages.filter((content) => content.includes('Build 200'))).toHaveLength(2);
+  });
+
+  it('starts silently when the collector follows another app', async () => {
+    await collect(answer(100, 1), NOW);
+    sqlite.exec("UPDATE game_versions SET app_id = '1', game = 'Erenshor Demo' WHERE app_id = '2382520'");
+
+    await collect(answer(200, 2), NOW + HOUR);
+
+    expect(storedBuilds()).toEqual([200]);
+    expect(messages).toEqual([]);
+  });
+
+  it.each([
+    ['a missing public branch', { data: { [ERENSHOR]: { _change_number: 2, depots: { branches: {} } } } }],
+    ['a malformed answer', { data: [] }]
+  ])('stores and announces the other games when one has %s', async (_case, broken) => {
+    await collect(answer(100, 1), NOW);
+    steamAnswers['2597810'] = answer(60, 2, '2597810');
+    await collect(broken, NOW + HOUR);
+    await collect(broken, NOW + 2 * HOUR);
+
+    expect(storedBuilds()).toEqual([100]);
+    expect(storedBuilds('2597810')).toEqual([50, 60]);
+    expect(messages).toHaveLength(2);
+    expect(messages[0]).toContain('Afallon has a new version');
+    expect(messages[1]).toContain(`permanent failure: ${SOURCE}`);
+    expect(messages[1]).toContain('Could not check the version of Erenshor.');
+
+    await collect(answer(200, 3), NOW + 3 * HOUR);
+    expect(messages).toHaveLength(4);
+    expect(messages[2]).toContain(`recovery: ${SOURCE}`);
+    expect(messages[3]).toContain('Erenshor has a new version');
+  });
+
+  it('sends one failure and one recovery message when the whole source is down', async () => {
+    await collect(answer(100, 1), NOW);
+    steamStatus = 503;
+    for (let attempt = 1; attempt <= 6; attempt += 1) {
+      const message = await deliver(NOW + HOUR + attempt * 300_000, attempt);
+      expect(message.retry).toHaveBeenCalledOnce();
+    }
+    expect(messages).toEqual([]);
+    const deadLetter = { body: { source_id: SOURCE, dispatch_ts: NOW, force: false }, ack: vi.fn() };
+    await consumeDlqMessage(deadLetter as unknown as Message<JobMsg>, env, NOW + 2 * HOUR);
+    await deliver(NOW + 3 * HOUR);
+    await runWatchdog(env, NOW + 6 * HOUR);
+
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatch(/Erenshor, Ancient Kingdoms, Afallon, .*Ardenfall Demo\./);
+
+    steamStatus = 200;
+    await deliver(NOW + 7 * HOUR);
+    await runWatchdog(env, NOW + 7 * HOUR);
+    expect(messages).toHaveLength(2);
+    expect(messages[1]).toContain(`recovery: ${SOURCE}`);
+  });
+});

@@ -1,12 +1,12 @@
+import { gameVersionStatements } from '#lib/server/game-versions.js';
 import type { FetcherOutput } from '#lib/types/domain.js';
 
-export function successStatements(
+/** Stores what a collection returned, without recording how the run ended. */
+export function outputStatements(
   db: D1Database,
   sourceId: string,
   now: number,
-  output: FetcherOutput,
-  /** A cron-dispatched run, which advances the cadence gate. Manual retries do not. */
-  scheduled: boolean
+  output: FetcherOutput
 ): D1PreparedStatement[] {
   return [
     ...output.metric_points.map((point) =>
@@ -47,6 +47,20 @@ export function successStatements(
           event.metadata ? JSON.stringify(event.metadata) : null
         )
     ),
+    ...(output.game_versions ?? []).flatMap((version) => gameVersionStatements(db, sourceId, now, version))
+  ];
+}
+
+export function successStatements(
+  db: D1Database,
+  sourceId: string,
+  now: number,
+  output: FetcherOutput,
+  /** A cron-dispatched run, which advances the cadence gate. Manual retries do not. */
+  scheduled: boolean
+): D1PreparedStatement[] {
+  return [
+    ...outputStatements(db, sourceId, now, output),
     db
       .prepare(
         `

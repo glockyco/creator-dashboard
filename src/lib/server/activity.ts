@@ -1,6 +1,6 @@
-import { sourceRecords } from '#lib/sources/registry-data.js';
+import { followedGames, sourceRecords } from '#lib/sources/registry-data.js';
 
-export type ActivityKind = 'review' | 'wiki_edit';
+export type ActivityKind = 'review' | 'wiki_edit' | 'game_version';
 export type ActivitySentiment = 'positive' | 'negative';
 
 export type ActivityItem = {
@@ -21,7 +21,7 @@ export type ActivityItem = {
 
 export type ActivityOptions = {
   kind?: ActivityKind;
-  sourceId?: string;
+  subject?: ActivitySubject;
   sentiment?: ActivitySentiment;
   since?: number;
   cursor?: string;
@@ -33,16 +33,22 @@ export type ActivityPage = {
   nextCursor: string | null;
 };
 
-export const activitySubjects = sourceRecords
-  .filter((source) => source.connector === 'steamReviews' || source.connector === 'mediaWikiRecentChanges')
-  .map((source) => ({
-    id: source.id,
-    name: source.name.replace(/^Steam Reviews:\s*/, '').replace(/:\s*Recent Changes$/, '')
-  }));
-
 const sourceNames: Record<string, string> = Object.fromEntries(
-  activitySubjects.map((subject) => [subject.id, subject.name])
+  sourceRecords
+    .filter((source) => source.connector === 'steamReviews' || source.connector === 'mediaWikiRecentChanges')
+    .map((source) => [source.id, source.name.replace(/^Steam Reviews:\s*/, '').replace(/:\s*Recent Changes$/, '')])
 );
+
+export type ActivitySubject = { id: string; name: string };
+
+/** Games and wikis. The collector of game versions covers every game, so its events name their game. */
+export const activitySubjects: ActivitySubject[] = [
+  ...Object.entries(sourceNames).map(([id, name]) => ({ id, name })),
+  ...followedGames
+    .filter(({ game }) => !Object.values(sourceNames).includes(game))
+    .map(({ game, appid }) => ({ id: `steam-app-${appid}`, name: game }))
+];
+
 const wikiHosts: Record<string, string> = Object.fromEntries(
   sourceRecords
     .filter((source) => source.connector === 'mediaWikiRecentChanges' && typeof source.config.wiki === 'string')
@@ -67,20 +73,26 @@ type Cursor = {
   externalId: string;
 };
 
+const fallbackTitles: Record<ActivityKind, string> = {
+  review: 'Steam review',
+  wiki_edit: 'Wiki edit',
+  game_version: 'Game version'
+};
+
 const defaultLimit = 20;
 const maximumLimit = 100;
 
 export async function getActivity(db: D1Database, options: ActivityOptions = {}): Promise<ActivityPage> {
-  const where = ["kind IN ('review', 'wiki_edit')"];
+  const where = ["kind IN ('review', 'wiki_edit', 'game_version')"];
   const bindings: unknown[] = [];
 
   if (options.kind) {
     where.push('kind = ?');
     bindings.push(options.kind);
   }
-  if (options.sourceId) {
-    where.push('source_id = ?');
-    bindings.push(options.sourceId);
+  if (options.subject) {
+    where.push("(source_id = ? OR json_extract(metadata, '$.game') = ?)");
+    bindings.push(options.subject.id, options.subject.name);
   }
   if (options.sentiment) {
     where.push("kind = 'review'");
@@ -132,10 +144,10 @@ function toActivityItem(row: ActivityRow): ActivityItem {
   return {
     id: `${row.source_id}:${row.external_id}`,
     sourceId: row.source_id,
-    sourceName: sourceNames[row.source_id] ?? row.source_id,
+    sourceName: stringValue(metadata.game) ?? sourceNames[row.source_id] ?? row.source_id,
     kind: row.kind,
     ts: row.ts,
-    title: row.title ?? (row.kind === 'review' ? 'Steam review' : 'Wiki edit'),
+    title: row.title ?? fallbackTitles[row.kind],
     body: row.body,
     author: row.author,
     href: nativeContext.href,
@@ -180,6 +192,7 @@ function toNativeContext(
       hrefLabel: precise ? 'View review on Steam' : 'View Steam review list'
     };
   }
+  if (row.kind === 'game_version') return { href: storedUrl.toString(), hrefLabel: 'View patch notes on SteamDB' };
   if (storedUrl.hostname !== wikiHosts[row.source_id]) return { href: null, hrefLabel: null };
 
   const oldRevision = integerValue(metadata.old_revid);
@@ -208,6 +221,10 @@ function parseMetadata(raw: string | null): Record<string, unknown> {
 
 function numberValue(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function stringValue(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
 }
 
 function integerValue(value: unknown): number | null {

@@ -8,6 +8,7 @@ import {
   type CollectionIncident,
   type IncidentRow
 } from '#lib/server/incidents/model.js';
+import { sendGameVersionNotices } from '#lib/server/game-versions.js';
 import { log } from '#lib/server/log.js';
 
 /** An incident open this long alerts even if no single failure was permanent or exhausted its retries. */
@@ -33,6 +34,10 @@ export async function runWatchdog(env: Env, now: number): Promise<void> {
     env.DB.prepare(
       `UPDATE collection_incidents SET recovery_notification_state = 'failed'
        WHERE recovery_notification_state = 'sending' AND recovery_notification_attempted_at <= ?`
+    ).bind(now - STUCK_SENDING_MS),
+    env.DB.prepare(
+      `UPDATE game_versions SET notification_state = 'failed'
+       WHERE notification_state = 'sending' AND notification_attempted_at <= ?`
     ).bind(now - STUCK_SENDING_MS)
   ]);
 
@@ -57,6 +62,8 @@ export async function runWatchdog(env: Env, now: number): Promise<void> {
   for (const incident of unrecovered.results.map(mapIncident)) {
     await notify('recovery', incident, () => maybeSendRecoveryAlert(env, incident, now));
   }
+
+  await sendGameVersionNotices(env, now);
 }
 
 async function openStaleIncidents(env: Env, now: number): Promise<void> {

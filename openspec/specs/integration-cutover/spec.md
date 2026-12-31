@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Keep only the collectors and workflows that serve guide views, mod downloads, reviews, wiki activity, and actionable collection alerts.
+Keep only the collectors and workflows that serve guide views, mod downloads, reviews, game versions, wiki activity, and actionable collection alerts.
 
 ## Requirements
 
 ### Requirement: Retained collection scope
 
-The application SHALL continue to schedule and ingest Steam guides, Steam reviews, Thunderstore packages, Erenshor Vault mods, and Erenshor Wiki changes. It SHALL retain failure detection and alerting for those collectors.
+The application SHALL continue to schedule and ingest Steam guides, Steam reviews, Steam game versions, Thunderstore packages, Erenshor Vault mods, and Erenshor Wiki changes. It SHALL retain failure detection and alerting for those collectors.
 
 #### Scenario: Scheduled collection
 

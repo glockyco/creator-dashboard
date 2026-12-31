@@ -19,7 +19,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
   try {
     activity = await getActivity(env.DB, {
       kind: type === 'all' ? undefined : type,
-      sourceId: subject === 'all' ? undefined : subject,
+      subject: activitySubjects.find((candidate) => candidate.id === subject),
       sentiment: sentiment === 'all' ? undefined : sentiment,
       since: now - rangeDurationMs(range),
       cursor,
@@ -57,7 +57,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 
 function parseType(value: string | null): FilterValue<ActivityKind> {
   if (!value || value === 'all') return 'all';
-  if (value === 'review' || value === 'wiki_edit') return value;
+  if (value === 'review' || value === 'wiki_edit' || value === 'game_version') return value;
   throw error(400, 'Invalid activity type');
 }
 

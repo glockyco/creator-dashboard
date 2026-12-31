@@ -3,5 +3,6 @@ export type {
   Fetcher,
   FetcherInput,
   FetcherOutput,
+  GameVersion,
   MetricPoint
 } from '#lib/types/domain.js';
