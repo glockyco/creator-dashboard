@@ -1,8 +1,10 @@
 import { z } from 'zod';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InvalidResponseError } from '../http';
-import fixture from './steam-versions.fixture.json';
 import { fetchSteamVersions } from './steam-versions';
+
+const steam = vi.hoisted(() => ({ fetchProductInfo: vi.fn() }));
+vi.mock('../steam/product-info', () => steam);
 
 const source = {
   id: 'steam-versions',
@@ -18,54 +20,49 @@ const source = {
     ]
   }
 } as const;
+const collect = () => fetchSteamVersions({ source, env: {} as Env, now: 1_798_700_000_000 });
 
-/** Answers for Afallon with the given body and for Erenshor with the fixture. */
-function collect(afallon: unknown) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith('/2597810') ? afallon : fixture)))
-  );
-  return fetchSteamVersions({ source, env: {} as Env, now: 1_798_700_000_000 });
-}
-
+const appInfo = (branches: string) => ({
+  changeNumber: 9,
+  text: `"appinfo" { "depots" { "branches" { ${branches} } } }`
+});
+const erenshorInfo = appInfo('"public" { "buildid" "27574246" "timeupdated" "1797868525" }');
 const erenshor = {
   app_id: '2382520',
   game: 'Erenshor',
   build_id: 27574246,
-  change_number: 42515324,
+  change_number: 9,
   published_at: 1_797_868_525_000
 };
-const branch = (value: unknown) => ({ data: { '2597810': { _change_number: 1, depots: { branches: value } } } });
 
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => {
+  steam.fetchProductInfo.mockReset();
+});
 
 describe('fetchSteamVersions', () => {
-  it('reads the public version of every game and when it was published', async () => {
-    const output = await collect(branch({ public: { buildid: '5', timeupdated: '7' } }));
-
-    expect(output.game_versions).toEqual([
-      { app_id: '2597810', game: 'Afallon', build_id: 5, change_number: 1, published_at: 7_000 },
-      erenshor
-    ]);
-    expect(output.failure).toBeUndefined();
-  });
-
   it.each([
-    ['an unknown app', { data: { '2597810': {} } }, InvalidResponseError],
-    ['a missing public branch', branch({ beta: { buildid: '5' } }), InvalidResponseError],
-    [
-      'an answer that cannot be dated',
-      { data: { '2597810': { depots: { branches: { public: { buildid: '5', timeupdated: '7' } } } } } },
-      InvalidResponseError
-    ],
-    ['no data', { status: 'success' }, z.ZodError],
-    ['a build that is not a number', branch({ public: { buildid: '', timeupdated: '7' } }), z.ZodError],
-    ['no publication time', branch({ public: { buildid: '5' } }), z.ZodError]
-  ])('names the game that fails with %s and keeps the other', async (_case, body, errorClass) => {
-    const { game_versions, failure } = await collect(body);
+    ['no answer for the app', undefined, InvalidResponseError],
+    ['no public branch', appInfo('"beta" { "buildid" "5" "timeupdated" "7" }'), InvalidResponseError],
+    ['incomplete app info', { changeNumber: 9, text: '"appinfo" {' }, InvalidResponseError],
+    ['a build that is not a number', appInfo('"public" { "buildid" "" "timeupdated" "7" }'), z.ZodError],
+    ['no publication time', appInfo('"public" { "buildid" "5" }'), z.ZodError]
+  ])('names the game that has %s and keeps the other', async (_case, afallon, errorClass) => {
+    steam.fetchProductInfo.mockResolvedValue(
+      new Map([['2382520', erenshorInfo], ...(afallon ? [['2597810', afallon] as const] : [])])
+    );
+
+    const { game_versions, failure } = await collect();
 
     expect(game_versions).toEqual([erenshor]);
     expect(failure?.message).toMatch(/^Could not check the version of Afallon\.\nAfallon: /);
     expect((failure as AggregateError).errors).toEqual([expect.any(errorClass)]);
+  });
+
+  it('names every game when Steam cannot be asked', async () => {
+    steam.fetchProductInfo.mockRejectedValue(new Error('The connection to Steam failed'));
+
+    await expect(collect()).rejects.toThrow(
+      'Could not check the version of Afallon, Erenshor.\nThe connection to Steam failed'
+    );
   });
 });

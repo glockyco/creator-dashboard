@@ -1,10 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ProductInfo } from '#lib/connectors/steam/product-info.js';
 import type { JobMsg } from '#lib/types/orchestration.js';
 import { getActivity } from './activity';
 import { d1Fixture } from './db/test-d1';
 import { consumeMessage } from './orchestration/consumer';
 import { consumeDlqMessage } from './orchestration/dlq';
 import { runWatchdog } from './orchestration/watchdog';
+
+const steam = vi.hoisted(() => ({ fetchProductInfo: vi.fn() }));
+vi.mock('#lib/connectors/steam/product-info.js', () => steam);
 
 const NOW = 1_800_000_000_000;
 const HOUR = 3_600_000;
@@ -15,8 +19,8 @@ const ERENSHOR = '2382520';
 let sqlite: ReturnType<typeof d1Fixture>['sqlite'];
 let env: Env;
 /** Answers by app ID. An app without one gets the unchanged default version. */
-let steamAnswers: Record<string, unknown>;
-let steamStatus: number;
+let steamAnswers: Record<string, ProductInfo>;
+let steamIsDown: boolean;
 let discordStatus: number;
 let messages: string[];
 
@@ -25,16 +29,16 @@ beforeEach(() => {
   sqlite = fixture.sqlite;
   env = { DB: fixture.d1, DISCORD_ALERTS_WEBHOOK: WEBHOOK } as unknown as Env;
   steamAnswers = {};
-  steamStatus = 200;
+  steamIsDown = false;
   discordStatus = 204;
   messages = [];
+  steam.fetchProductInfo.mockImplementation(async (appIds: string[]) => {
+    if (steamIsDown) throw new Error('The connection to Steam failed');
+    return new Map(appIds.map((appId) => [appId, steamAnswers[appId] ?? answer(50, 1)]));
+  });
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string | URL, init?: RequestInit) => {
-      if (String(url) !== WEBHOOK) {
-        const appId = String(url).split('/').at(-1)!;
-        return new Response(JSON.stringify(steamAnswers[appId] ?? answer(50, 1, appId)), { status: steamStatus });
-      }
+    vi.fn(async (_url: string, init?: RequestInit) => {
       if (discordStatus === 204) messages.push((JSON.parse(String(init?.body)) as { content: string }).content);
       return new Response(null, { status: discordStatus });
     })
@@ -43,15 +47,9 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-function answer(buildId: number, changeNumber: number, appId = ERENSHOR) {
-  return {
-    data: {
-      [appId]: {
-        _change_number: changeNumber,
-        depots: { branches: { public: { buildid: String(buildId), timeupdated: '1797868525' } } }
-      }
-    }
-  };
+function answer(buildId: number, changeNumber: number): ProductInfo {
+  const branch = `"public" { "buildid" "${buildId}" "timeupdated" "1797868525" }`;
+  return { changeNumber, text: `"appinfo" { "depots" { "branches" { ${branch} } } }` };
 }
 
 async function deliver(now: number, attempts = 1) {
@@ -65,8 +63,8 @@ async function deliver(now: number, attempts = 1) {
   return message;
 }
 
-async function collect(steam: unknown, now: number, attempts = 1) {
-  steamAnswers[ERENSHOR] = steam;
+async function collect(erenshor: ProductInfo, now: number, attempts = 1) {
+  steamAnswers[ERENSHOR] = erenshor;
   return deliver(now, attempts);
 }
 
@@ -179,11 +177,11 @@ describe('game version collection', () => {
   });
 
   it.each([
-    ['a missing public branch', { data: { [ERENSHOR]: { _change_number: 2, depots: { branches: {} } } } }],
-    ['a malformed answer', { data: [] }]
+    ['a missing public branch', { changeNumber: 2, text: '"appinfo" { "depots" { "branches" { } } }' }],
+    ['a malformed answer', { changeNumber: 2, text: '"appinfo" {' }]
   ])('stores and announces the other games when one has %s', async (_case, broken) => {
     await collect(answer(100, 1), NOW);
-    steamAnswers['2597810'] = answer(60, 2, '2597810');
+    steamAnswers['2597810'] = answer(60, 2);
     await collect(broken, NOW + HOUR);
     await collect(broken, NOW + 2 * HOUR);
 
@@ -202,7 +200,7 @@ describe('game version collection', () => {
 
   it('sends one failure and one recovery message when the whole source is down', async () => {
     await collect(answer(100, 1), NOW);
-    steamStatus = 503;
+    steamIsDown = true;
     for (let attempt = 1; attempt <= 6; attempt += 1) {
       const message = await deliver(NOW + HOUR + attempt * 300_000, attempt);
       expect(message.retry).toHaveBeenCalledOnce();
@@ -216,7 +214,7 @@ describe('game version collection', () => {
     expect(messages).toHaveLength(1);
     expect(messages[0]).toMatch(/Erenshor, Ancient Kingdoms, Afallon, .*Ardenfall Demo\./);
 
-    steamStatus = 200;
+    steamIsDown = false;
     await deliver(NOW + 7 * HOUR);
     await runWatchdog(env, NOW + 7 * HOUR);
     expect(messages).toHaveLength(2);

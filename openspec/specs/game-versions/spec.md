@@ -25,6 +25,15 @@ The application SHALL check the public Steam version of every followed game hour
 - **WHEN** the answer for one game is unusable and the answers for the others are good
 - **THEN** the versions of the others are stored and announced, and the collection counts as failed
 
+### Requirement: Steam is the source
+
+The application SHALL read versions from Steam itself with an anonymous logon, not from a third party's copy, which can be outdated without a sign. It SHALL try another Steam server when one is unreachable, refuses the logon or closes the connection.
+
+#### Scenario: Steam refuses or drops the connection
+
+- **WHEN** no tried server answers the request
+- **THEN** no version is stored, the collection counts as a transient failure and is retried automatically
+
 ### Requirement: Only trustworthy answers count
 
 An answer without a public version or with an unexpected shape SHALL count as a permanent collection failure. All failing games SHALL share one incident that names them. An answer that is older than the latest stored version SHALL change nothing.
