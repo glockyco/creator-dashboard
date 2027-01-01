@@ -83,7 +83,7 @@ describe('game version collection', () => {
 
     expect(
       sqlite.prepare('SELECT COUNT(DISTINCT app_id) AS games, COUNT(*) AS versions FROM game_versions').get()
-    ).toEqual({ games: 8, versions: 8 });
+    ).toEqual({ games: 9, versions: 9 });
     expect(sqlite.prepare('SELECT DISTINCT seen_at FROM game_versions').all()).toEqual([{ seen_at: NOW }]);
     expect(messages).toEqual([]);
     expect((await getActivity(env.DB)).items).toEqual([]);
@@ -99,7 +99,6 @@ describe('game version collection', () => {
       [
         '**Erenshor has a new version**',
         'Published <t:1797868525:f> (<t:1797868525:R>)',
-        'Run the skill refreshing-game-data.',
         '[Patch notes](<https://steamdb.info/app/2382520/patchnotes/>) · [Steam news](<https://store.steampowered.com/news/app/2382520>)',
         '-# Build 200'
       ].join('\n')
@@ -187,7 +186,6 @@ describe('game version collection', () => {
       [
         '**Ardenfall is out**',
         'Published <t:1797868525:f> (<t:1797868525:R>)',
-        'Run game:keep, then the skill snapshot-update.',
         '[Patch notes](<https://steamdb.info/app/1154960/patchnotes/>) · [Steam news](<https://store.steampowered.com/news/app/1154960>)',
         '-# Build 27574246'
       ].join('\n')
@@ -250,7 +248,7 @@ describe('game version collection', () => {
     await runWatchdog(env, NOW + 6 * HOUR);
 
     expect(messages).toHaveLength(1);
-    expect(messages[0]).toMatch(/Erenshor, Ancient Kingdoms, Afallon, .*Ardenfall Demo\./);
+    expect(messages[0]).toMatch(/Erenshor, Ancient Kingdoms, Afallon, .*Sword Hero Demo\./);
 
     steamIsDown = false;
     await deliver(NOW + 7 * HOUR);
@@ -286,7 +284,6 @@ describe('game version collection', () => {
       [
         '**Idle Raiders (web) has a new version**',
         `Published <t:${published}:f> (<t:${published}:R>)`,
-        'Follow "Reviewing a Steam patch" in docs/maintenance.md.',
         '[Patch notes](<https://snobentertainment.com/idle-raiders-second-run#changelog>) · [Steam news](<https://store.steampowered.com/news/app/5267090>)',
         '-# Build 2.2.0-web (abc)'
       ].join('\n')

@@ -21,34 +21,21 @@ type FollowedGame = {
   unreleased?: true;
   /** Followed only until the app with this ID is out, such as a demo until the full game. */
   until?: string;
-  /** What to do first in the game's repository. The Discord message shows it. */
-  nextStep?: string;
 };
 
 // One collector asks for all of them, so an outage of Steam opens one issue instead of one for each game.
 export const followedGames: FollowedGame[] = [
-  { game: 'Erenshor', appid: '2382520', nextStep: 'Run the skill refreshing-game-data.' },
-  { game: 'Ancient Kingdoms', appid: '2241380', nextStep: 'Run the skill update-game-version.' },
-  { game: 'Afallon', appid: '2597810', nextStep: 'Run the skill game-update.' },
-  { game: 'The Bloodline', appid: '1159290', nextStep: 'Follow "After a game update" in README.md.' },
-  {
-    game: 'Idle Raiders',
-    appid: '5267090',
-    nextStep: 'Follow "Reviewing a Steam patch" in docs/maintenance.md.'
-  },
-  { game: 'Horses of Hoofprint Bay', appid: '3727090', nextStep: 'Follow "After a game update" in README.md.' },
-  {
-    game: 'Fractured Realms',
-    appid: '3789070',
-    nextStep: 'Close the game, then run fractured-companion refresh, doctor and launch.'
-  },
-  {
-    game: 'Ardenfall',
-    appid: '1154960',
-    unreleased: true,
-    nextStep: 'Run game:keep, then the skill snapshot-update.'
-  },
-  { game: 'Ardenfall Demo', appid: '1837770', until: '1154960' }
+  { game: 'Erenshor', appid: '2382520' },
+  { game: 'Ancient Kingdoms', appid: '2241380' },
+  { game: 'Afallon', appid: '2597810' },
+  { game: 'The Bloodline', appid: '1159290' },
+  { game: 'Idle Raiders', appid: '5267090' },
+  { game: 'Horses of Hoofprint Bay', appid: '3727090' },
+  { game: 'Fractured Realms', appid: '3789070' },
+  { game: 'Ardenfall', appid: '1154960', unreleased: true },
+  { game: 'Ardenfall Demo', appid: '1837770', until: '1154960' },
+  { game: 'Sword Hero', appid: '1739080', unreleased: true },
+  { game: 'Sword Hero Demo', appid: '1890080', until: '1739080' }
 ];
 
 // The web version can change days after Steam, so it has its own collector and its own messages.
@@ -57,8 +44,7 @@ export const idleRaidersWeb = {
   game: 'Idle Raiders (web)',
   versionUrl: 'https://snobentertainment.com/idle-raiders-second-run/play/version.json',
   patchNotesUrl: 'https://snobentertainment.com/idle-raiders-second-run#changelog',
-  newsUrl: 'https://store.steampowered.com/news/app/5267090',
-  nextStep: 'Follow "Reviewing a Steam patch" in docs/maintenance.md.'
+  newsUrl: 'https://store.steampowered.com/news/app/5267090'
 };
 
 export const sourceRecords: SourceRecord[] = [

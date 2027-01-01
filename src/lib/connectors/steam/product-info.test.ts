@@ -108,7 +108,9 @@ describe('fetchProductInfo', () => {
       ['Horses of Hoofprint Bay', 26649191],
       ['Fractured Realms', 25938704],
       ['Ardenfall', 0],
-      ['Ardenfall Demo', 22145060]
+      ['Ardenfall Demo', 22145060],
+      ['Sword Hero', 0],
+      ['Sword Hero Demo', 27552943]
     ]);
     expect(game_versions?.[0]).toMatchObject({ change_number: 42515324, published_at: 1_797_868_525_000 });
     expect(FakeSocket.opened.map((socket) => socket.url)).toEqual(['wss://b.example:443/cmsocket/']);
@@ -146,7 +148,7 @@ describe('fetchProductInfo', () => {
   it('asks another server after a refused logon and a closed connection', async () => {
     FakeSocket.handlers = [refusing, dropping, answering(fixture.followedGames)];
 
-    expect((await fetchProductInfo(['2382520'])).size).toBe(9);
+    expect((await fetchProductInfo(['2382520'])).size).toBe(11);
 
     expect(FakeSocket.opened).toHaveLength(3);
     expect(FakeSocket.opened.every((socket) => socket.closed)).toBe(true);

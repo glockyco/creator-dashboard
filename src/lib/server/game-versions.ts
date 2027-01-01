@@ -1,4 +1,4 @@
-import { followedGames, idleRaidersWeb } from '#lib/sources/registry-data.js';
+import { idleRaidersWeb } from '#lib/sources/registry-data.js';
 import type { GameVersion } from '#lib/types/domain.js';
 import { postDiscord } from './alerts/discord';
 import { log } from './log';
@@ -19,8 +19,6 @@ function links(appId: string): { patchNotes: string; news: string } {
     news: `https://store.steampowered.com/news/app/${appId}`
   };
 }
-
-const nextStep = (appId: string) => [...followedGames, idleRaidersWeb].find(({ appid }) => appid === appId)?.nextStep;
 
 /**
  * Stores a version only if it differs from the app's latest one and comes from a later answer. The comparison
@@ -121,12 +119,10 @@ async function sendNotice(env: Env, notice: NoticeRow, now: number): Promise<voi
 function noticeContent(notice: NoticeRow): string {
   const published = Math.floor(notice.published_at / 1000);
   const { patchNotes, news } = links(notice.app_id);
-  const step = nextStep(notice.app_id);
   // Angle brackets around a link stop Discord from adding a preview card.
   return [
     `**${notice.title}**`,
     `Published <t:${published}:f> (<t:${published}:R>)`,
-    ...(step ? [step] : []),
     `[Patch notes](<${patchNotes}>) · [Steam news](<${news}>)`,
     `-# ${notice.build}`
   ].join('\n');
