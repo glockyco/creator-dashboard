@@ -1,11 +1,14 @@
-import { idleRaidersWeb } from '#lib/sources/registry-data.js';
+import { followedGames, idleRaidersWeb } from '#lib/sources/registry-data.js';
 import type { GameVersion } from '#lib/types/domain.js';
 import { postDiscord } from './alerts/discord';
 import { log } from './log';
 
 // Shared by the Discord message and the Activity event. Steam gives newer builds higher IDs.
-const titleSql =
-  "game || CASE WHEN build_id < previous_build_id THEN ' went back to an older version' ELSE ' has a new version' END";
+// Build 0 is stored while a game is not out, so the version after it is the release.
+const titleSql = `game || CASE
+  WHEN previous_build_id = 0 THEN ' is out'
+  WHEN build_id < previous_build_id THEN ' went back to an older version'
+  ELSE ' has a new version' END`;
 
 const buildSql = "'Build ' || COALESCE(build_name, build_id)";
 
@@ -17,9 +20,12 @@ function links(appId: string): { patchNotes: string; news: string } {
   };
 }
 
+const nextStep = (appId: string) => [...followedGames, idleRaidersWeb].find(({ appid }) => appid === appId)?.nextStep;
+
 /**
  * Stores a version only if it differs from the app's latest one and comes from a later answer. The comparison
- * happens inside the insert, so two deliveries of the same job cannot both record a change.
+ * happens inside the insert, so two deliveries of the same job cannot both record a change. A released game
+ * cannot become unreleased again.
  */
 export function gameVersionStatements(
   db: D1Database,
@@ -39,7 +45,7 @@ export function gameVersionStatements(
          LEFT JOIN (
            SELECT build_id, change_number FROM game_versions WHERE app_id = ? ORDER BY id DESC LIMIT 1
          ) AS latest ON TRUE
-         WHERE latest.build_id IS NULL OR (latest.build_id <> ? AND latest.change_number < ?)`
+         WHERE latest.build_id IS NULL OR (? NOT IN (0, latest.build_id) AND latest.change_number < ?)`
       )
       .bind(
         version.app_id,
@@ -115,10 +121,12 @@ async function sendNotice(env: Env, notice: NoticeRow, now: number): Promise<voi
 function noticeContent(notice: NoticeRow): string {
   const published = Math.floor(notice.published_at / 1000);
   const { patchNotes, news } = links(notice.app_id);
+  const step = nextStep(notice.app_id);
   // Angle brackets around a link stop Discord from adding a preview card.
   return [
     `**${notice.title}**`,
     `Published <t:${published}:f> (<t:${published}:R>)`,
+    ...(step ? [step] : []),
     `[Patch notes](<${patchNotes}>) · [Steam news](<${news}>)`,
     `-# ${notice.build}`
   ].join('\n');

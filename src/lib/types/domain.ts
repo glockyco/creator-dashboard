@@ -26,7 +26,7 @@ export type EventRow = {
 export type GameVersion = {
   app_id: string;
   game: string;
-  /** A newer build has a higher number. */
+  /** A newer build has a higher number. 0 stands for a game that is not out yet. */
   build_id: number;
   /** The build as the game itself names it, shown instead of the number. */
   build_name?: string;

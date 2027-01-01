@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import recorded from '#lib/connectors/fetchers/steam-versions.fixture.json' with { type: 'json' };
 import type { ProductInfo } from '#lib/connectors/steam/product-info.js';
 import type { JobMsg } from '#lib/types/orchestration.js';
 import { getActivity } from './activity';
@@ -98,6 +99,7 @@ describe('game version collection', () => {
       [
         '**Erenshor has a new version**',
         'Published <t:1797868525:f> (<t:1797868525:R>)',
+        'Run the skill refreshing-game-data.',
         '[Patch notes](<https://steamdb.info/app/2382520/patchnotes/>) · [Steam news](<https://store.steampowered.com/news/app/2382520>)',
         '-# Build 200'
       ].join('\n')
@@ -164,6 +166,42 @@ describe('game version collection', () => {
                  WHERE build_id = 200`);
     await runWatchdog(env, NOW + 4 * HOUR);
     expect(messages.filter((content) => content.includes('Build 200'))).toHaveLength(2);
+  });
+
+  it('announces the release of a game once and then stops following its demo', async () => {
+    steamAnswers['1154960'] = recorded.ardenfallBeforeRelease;
+    steamAnswers['1837770'] = recorded.ardenfallDemo;
+    await deliver(NOW);
+    await deliver(NOW + HOUR);
+    expect(messages).toEqual([]);
+    expect((await getActivity(env.DB)).items).toEqual([]);
+
+    // Erenshor's real answer stands in for the one that Steam will give for the released game.
+    steamAnswers['1154960'] = { ...recorded.erenshor, changeNumber: recorded.ardenfallBeforeRelease.changeNumber + 1 };
+    steamAnswers['1837770'] = answer(99_999_999, 99_999_999);
+    await deliver(NOW + 2 * HOUR);
+    await deliver(NOW + 3 * HOUR);
+    await runWatchdog(env, NOW + 3 * HOUR);
+
+    expect(messages).toEqual([
+      [
+        '**Ardenfall is out**',
+        'Published <t:1797868525:f> (<t:1797868525:R>)',
+        'Run game:keep, then the skill snapshot-update.',
+        '[Patch notes](<https://steamdb.info/app/1154960/patchnotes/>) · [Steam news](<https://store.steampowered.com/news/app/1154960>)',
+        '-# Build 27574246'
+      ].join('\n')
+    ]);
+    expect(storedBuilds('1154960')).toEqual([0, 27574246]);
+    expect(storedBuilds('1837770')).toEqual([22145060]);
+
+    steamAnswers['1154960'] = { ...recorded.ardenfallBeforeRelease, changeNumber: 99_999_999 };
+    await deliver(NOW + 4 * HOUR);
+    expect(storedBuilds('1154960')).toEqual([0, 27574246]);
+
+    steamAnswers['1154960'] = answer(30_000_000, 100_000_000);
+    await deliver(NOW + 5 * HOUR);
+    expect(messages.at(-1)).toContain('Ardenfall has a new version');
   });
 
   it('starts silently when the collector follows another app', async () => {
@@ -248,6 +286,7 @@ describe('game version collection', () => {
       [
         '**Idle Raiders (web) has a new version**',
         `Published <t:${published}:f> (<t:${published}:R>)`,
+        'Follow "Reviewing a Steam patch" in docs/maintenance.md.',
         '[Patch notes](<https://snobentertainment.com/idle-raiders-second-run#changelog>) · [Steam news](<https://store.steampowered.com/news/app/5267090>)',
         '-# Build 2.2.0-web (abc)'
       ].join('\n')

@@ -101,12 +101,13 @@ describe('fetchProductInfo', () => {
     expect(failure).toBeUndefined();
     expect(game_versions?.map((version) => [version.game, version.build_id])).toEqual([
       ['Erenshor', 27574246],
-      ['Ancient Kingdoms', 27780548],
+      ['Ancient Kingdoms', 27811449],
       ['Afallon', 27015156],
       ['The Bloodline', 27245304],
       ['Idle Raiders', 27427371],
       ['Horses of Hoofprint Bay', 26649191],
       ['Fractured Realms', 25938704],
+      ['Ardenfall', 0],
       ['Ardenfall Demo', 22145060]
     ]);
     expect(game_versions?.[0]).toMatchObject({ change_number: 42515324, published_at: 1_797_868_525_000 });
@@ -145,7 +146,7 @@ describe('fetchProductInfo', () => {
   it('asks another server after a refused logon and a closed connection', async () => {
     FakeSocket.handlers = [refusing, dropping, answering(fixture.followedGames)];
 
-    expect((await fetchProductInfo(['2382520'])).size).toBe(8);
+    expect((await fetchProductInfo(['2382520'])).size).toBe(9);
 
     expect(FakeSocket.opened).toHaveLength(3);
     expect(FakeSocket.opened.every((socket) => socket.closed)).toBe(true);

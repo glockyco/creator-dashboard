@@ -224,7 +224,9 @@ function printResults(results: SmokeResult[]): void {
     else console.log(`failed ${result.source_id}: ${result.error}`);
     for (const version of result.game_versions ?? [])
       console.log(
-        `  version ${version.game}: build ${version.build_id}, published ${new Date(version.published_at).toISOString()}`
+        version.build_id === 0
+          ? `  version ${version.game}: not out yet`
+          : `  version ${version.game}: build ${version.build_id}, published ${new Date(version.published_at).toISOString()}`
       );
   }
 }
