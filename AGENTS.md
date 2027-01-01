@@ -5,7 +5,7 @@ Single-tenant SvelteKit app on Cloudflare Workers, fronted by Cloudflare Access.
 ## Setup
 
 - `flake.nix` pins Node and pnpm. `.envrc` enters that shell through direnv and exports the Workers deploy token with `use cloudflare_workers`; without direnv, run `nix develop` and authenticate Wrangler yourself. Every command below assumes the shell. `.github/workflows/ci.yml` pins Node separately; keep both in step.
-- `pnpm install`
+- `pnpm install`. A worktree needs its own install too. Never link its `node_modules` to another checkout.
 - Populate `.dev.vars` from `.dev.vars.example`. Local scripts read it: the Steam key for connector smoke runs and fixture capture, and the Access service token for `verify:deploy`. Local preview and e2e blank the Discord webhook so they never post to the real channel. Cloudflare's secret store is write-only (`wrangler secret list` returns names only); if `.dev.vars` is lost, recover from source-of-truth consoles.
 - Run `pnpm dev:setup` to migrate and seed local D1 before starting `pnpm dev`.
 

@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "pnpm:devPreinstall": "node --experimental-strip-types scripts/check-node-modules.ts",
     "dev": "vite dev",
     "build": "vite build && node --experimental-strip-types scripts/write-worker-wrapper.ts",
     "preview": "vite preview",
